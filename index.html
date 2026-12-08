@@ -198,6 +198,37 @@ dl.terms dd{margin:0}
 .pr-hint{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:.95rem}
 .pr-sol{margin-top:14px}
 .pr-sol p{margin:10px 0 0;font-size:.95rem}
+.lesson{max-width:74ch}
+#readbar{position:absolute;left:0;bottom:-1px;height:4px;width:0;background:var(--l4);z-index:2;transition:width .1s}
+.lmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-8px 0 22px;font-size:.9rem;color:var(--ink-2);font-weight:600}
+.lmeta > span:not(.fs-ctl){background:var(--surface);padding:3px 11px;border-radius:999px}
+.fs-ctl{margin-left:auto;display:flex;gap:6px}
+.lesson h2.first{margin-top:6px}
+.lesson .body,.lesson .sec-body,.lesson .ans,.lesson .note{font-size:calc(1.06rem * var(--fs,1));line-height:1.78}
+.lesson .body p{margin-bottom:1.15em}
+.lesson .body b,.lesson .sec-body b{background:linear-gradient(transparent 60%, color-mix(in srgb,var(--c) 24%,transparent) 60%)}
+.deep-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:34px}
+.deep-head h2{margin:0}
+.deep{margin-top:0}
+details.sec{background:var(--surface);border:1px solid var(--rule);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.sec summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 18px;font-weight:800;line-height:1.3;font-size:1.05rem}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--ink-2);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-2px);flex:none;transition:transform .15s}
+details.sec[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+details.sec summary:hover{background:var(--surface-2)}
+details.sec[open] summary{border-bottom:1px solid var(--rule)}
+.sn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--on-line);display:grid;place-items:center;font-size:.85rem;font-weight:800}
+details.sec.warn{border-left:7px solid var(--l5)}
+details.sec.warn .sn{background:var(--l5)}
+.sec-body{padding:18px 22px 10px}
+.sec-body > :last-child{margin-bottom:12px}
+.sec-body ul,.sec-body ol{padding-left:22px}
+.sec-body li{margin-bottom:9px}
+.sec-body pre.diagram,.sec-body .formula,.sec-body .tbl{background:var(--bg)}
+.sec-body pre.diagram{font-size:.85rem}
+.sec-body .tbl th{background:var(--surface-2)}
+@media (max-width:560px){.sec-body{padding:14px 14px 6px}details.sec summary{padding:12px 14px}.fs-ctl{margin-left:0}}
+@media (prefers-reduced-motion: reduce){details.sec summary::after,#readbar{transition:none}}
 .lesson-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:36px;padding-top:22px;border-top:1px solid var(--rule)}
 .tryit{margin-top:14px}
 
@@ -318,6 +349,7 @@ footer{max-width:1180px;margin:0 auto;padding:22px 20px 40px;border-top:1px soli
 </head>
 <body>
 <header class="topbar">
+  <div id="readbar" aria-hidden="true"></div>
   <div class="topbar-in">
     <a class="brand" href="#roadmap"><span class="roundel" aria-hidden="true"></span>AI Engineer Line</a>
     <nav class="views" aria-label="Sections">
@@ -3941,6 +3973,15 @@ function renderRoadmap(){
 
 /* ---------- lessons ---------- */
 let currentTopic = null;
+function readMins(t){
+  const txt = (t.body + " " + (t.deep ? t.deep.map(d => d.h + " " + d.html).join(" ") : "") + " " + (t.note || "") + " " + t.qa.map(q => q[0] + " " + q[1]).join(" ")).replace(/<[^>]+>/g, " ");
+  return Math.max(2, Math.round(txt.split(/\s+/).filter(Boolean).length / 200));
+}
+let fsLevel = 0; try { fsLevel = Math.max(-1, Math.min(3, +localStorage.getItem("aiel-fs") || 0)); } catch(e){}
+function setFs(art, d){
+  fsLevel = Math.max(-1, Math.min(3, fsLevel + d)); art.style.setProperty("--fs", (1 + fsLevel * 0.1).toFixed(2));
+  try { localStorage.setItem("aiel-fs", fsLevel); } catch(e){}
+}
 function renderLearn(id){
   const t = topicById(id) || nextUp(); currentTopic = t.id;
   const s = stageOf(t.s), i = TOPICS.indexOf(t), prev = TOPICS[i-1], next = TOPICS[i+1];
@@ -3960,14 +4001,17 @@ function renderLearn(id){
       <article class="lesson" style="--c:${s.c}">
         <div class="crumb"><span class="badge">${s.id}</span><span>${s.name}, stop ${TOPICS.filter(x=>x.s===s.id).indexOf(t)+1} of ${countIn(s.id)}</span>${t.latest?'<span class="tag">Latest</span>':""}</div>
         <h1>${esc(t.title)}</h1>
+        <div class="lmeta"><span>${readMins(t)} min read</span>${t.deep ? `<span>${t.deep.length} sections</span>` : ""}<span>${t.qa.length} interview questions</span>
+          <span class="fs-ctl" role="group" aria-label="Text size"><button type="button" class="btn small" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn small" data-fs="1" aria-label="Larger text">A+</button></span></div>
         <div class="hook"><small>Remember it</small><p>${esc(t.hook)}</p></div>
+        <h2 class="first">The idea in short</h2>
         <div class="body">${t.body}</div>
         ${wid ? `<a class="btn small tryit" href="#w-${wid.id}">Try it: ${esc(wid.title)}</a>` : ""}
-        ${t.deep ? `<h2>Go deeper</h2><div class="toc-page" aria-label="Sections in this lesson">${t.deep.map((d,k)=>`<button type="button" data-sec="${k}">${esc(d.h)}</button>`).join("")}</div>
-        <div class="deep">${t.deep.map((d,k)=>`<section id="sec-${k}"><h3>${esc(d.h)}</h3>${d.html}</section>`).join("")}</div>` : ""}
-        <h2>Example</h2>
-        ${t.code ? `<div class="codewrap"><button class="btn small copy" type="button" data-copy>Copy</button><pre class="code" tabindex="0"><code>${esc(t.code.src)}</code></pre></div>` : ""}
+        ${t.code ? `<h2>Example</h2><div class="codewrap"><button class="btn small copy" type="button" data-copy>Copy</button><pre class="code" tabindex="0"><code>${esc(t.code.src)}</code></pre></div>` : ""}
         ${t.note ? `<div class="note">${t.note}</div>` : ""}
+        ${t.deep ? `<div class="deep-head"><h2>Go deeper</h2><div class="row"><button class="btn small" type="button" data-expand="1">Expand all</button><button class="btn small" type="button" data-expand="0">Collapse all</button></div></div>
+        <p class="muted" style="margin:0 0 12px">Open one section at a time, or expand everything. Sections about mistakes and pitfalls are marked in amber.</p>
+        <div class="deep">${t.deep.map((d,k)=>`<details class="sec${/mistake|pitfall|caveat|trap|risk|fail/i.test(d.h) ? " warn" : ""}" id="sec-${k}" ${k===0?"open":""}><summary><span class="sn">${k+1}</span><span>${esc(d.h)}</span></summary><div class="sec-body">${d.html}</div></details>`).join("")}</div>` : ""}
         <h2>Interview questions</h2>
         ${t.qa.map(([q,a]) => `<details class="qa"><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join("")}
         ${quickCheckHTML(t)}
@@ -3989,7 +4033,9 @@ function renderLearn(id){
     $("[data-toclist]").innerHTML = tocHTML($("#tocSearch").value);
   });
   bindQuickCheck(t, v);
-  $$("[data-sec]", v).forEach(b => b.addEventListener("click", () => { const el = document.getElementById("sec-" + b.dataset.sec); if (el) el.scrollIntoView({block:"start", behavior: REDUCED ? "auto" : "smooth"}); }));
+  $$("[data-expand]", v).forEach(b => b.addEventListener("click", () => { $$("details.sec", v).forEach(d => d.open = b.dataset.expand === "1"); }));
+  const art = $(".lesson", v); setFs(art, 0);
+  $$("[data-fs]", v).forEach(b => b.addEventListener("click", () => setFs(art, +b.dataset.fs)));
   const cp = $("[data-copy]", v);
   if (cp) cp.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(t.code.src); cp.textContent = "Copied"; }
@@ -4296,6 +4342,14 @@ resetBtn.addEventListener("click", () => {
   ivReady = false; route();
 });
 
+const readbar = $("#readbar");
+function updBar(){
+  if ($("#v-learn").hidden){ readbar.style.width = "0"; return; }
+  const h = document.documentElement.scrollHeight - innerHeight;
+  readbar.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + "%";
+}
+addEventListener("scroll", updBar, {passive:true});
+addEventListener("hashchange", () => setTimeout(updBar, 60));
 route();
 sync.init();
 </script>
