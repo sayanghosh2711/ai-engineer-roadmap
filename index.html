@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI Engineer Line: interview roadmap</title>
-<meta name="claude:search" content="An interactive study site for AI engineer interview prep, laid out as a transit-style roadmap of seven lines and 45 stops, from Python and classical machine learning to RAG, agents, evals, LLMOps and AI security such as prompt injection, sandboxing, guardrails and red-teaming. Learners read short lessons with memory hooks, code examples and interview questions, mark topics as learned, and practise with playground widgets, flashcards and a timed mock interview. Similar to a study guide, course syllabus or interview prep tracker.">
+<meta name="claude:search" content="An interactive study site for AI engineer and AI security interview prep, laid out as a transit-style roadmap of seven lines and 73 stops, from Python, classical ML and deep learning to RAG, agents, LLMOps, MLOps and AI security. Learners read lessons with memory hooks, code and interview questions, take quick checks, solve coding drills, review spaced-repetition flashcards and run timed mock interviews. Similar to a study guide, course syllabus or interview prep tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -182,6 +182,22 @@ dl.terms dd{margin:0}
 .tbl th{background:var(--surface-2);font-weight:700}
 .toc-page{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .toc-page button{font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid var(--c);background:var(--surface);cursor:pointer}
+.qc-item{margin-bottom:18px}
+.qc-q{font-weight:700;margin-bottom:6px}
+.qc-opt{display:block;width:100%;text-align:left;padding:10px 14px;border:1.5px solid var(--rule);border-radius:10px;background:var(--surface);margin-top:8px;cursor:pointer;line-height:1.45;color:var(--ink)}
+.qc-opt:hover:not(:disabled){border-color:var(--ink)}
+.qc-opt:disabled{cursor:default}
+.qc-opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.qc-opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.pr-wrap{max-width:860px}
+.pr-wrap h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800;letter-spacing:-.03em;margin-bottom:10px}
+.pr{background:var(--surface);border-radius:14px;padding:20px 22px;margin-bottom:18px;border-left:7px solid var(--c)}
+.pr header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.pr header h3{margin-right:4px}
+.pr .tag{margin-left:0}
+.pr-hint{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:.95rem}
+.pr-sol{margin-top:14px}
+.pr-sol p{margin:10px 0 0;font-size:.95rem}
 .lesson-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:36px;padding-top:22px;border-top:1px solid var(--rule)}
 .tryit{margin-top:14px}
 
@@ -308,6 +324,7 @@ footer{max-width:1180px;margin:0 auto;padding:22px 20px 40px;border-top:1px soli
       <a href="#roadmap" data-view="roadmap">Roadmap</a>
       <a href="#learn" data-view="learn">Learn</a>
       <a href="#playground" data-view="playground">Playground</a>
+      <a href="#practice" data-view="practice">Practice</a>
       <a href="#flashcards" data-view="flashcards">Flashcards</a>
       <a href="#interview" data-view="interview">Interview</a>
     </nav>
@@ -317,11 +334,12 @@ footer{max-width:1180px;margin:0 auto;padding:22px 20px 40px;border-top:1px soli
   <section class="view" id="v-roadmap"></section>
   <section class="view" id="v-learn" hidden></section>
   <section class="view" id="v-playground" hidden></section>
+  <section class="view" id="v-practice" hidden></section>
   <section class="view" id="v-flashcards" hidden></section>
   <section class="view" id="v-interview" hidden></section>
 </main>
 <footer>
-  <span>Your progress is saved in this browser only.</span>
+  <span id="syncNote">Your progress is saved in this browser.</span>
   <div class="row">
     <button class="btn small" id="themeBtn" type="button">Switch to dark mode</button>
     <button class="btn small" id="resetBtn" type="button">Reset progress</button>
@@ -520,6 +538,103 @@ coords = PCA(n_components=2).fit_transform(embeddings)  # for a 2D plot`},
  qa:[["1% of transactions are fraud. A model predicts ‘not fraud’ for everything. What’s its accuracy, and why is that a problem?","99% accuracy with 0% recall: it catches no fraud at all. On imbalanced problems use precision, recall, F1 or PR-AUC instead."],
      ["When would you prefer precision over recall?","When acting on a false positive is expensive or annoying: blocking a legitimate payment, auto-sending an email or deleting content. Prefer recall when a miss is dangerous."]]},
 
+{id:"recsys", s:2, title:"Recommender systems",
+ hook:"Find candidates fast, rank them carefully, then make the list fair and fresh.",
+ body:`<p>Recommenders predict what a user will want next. <b>Collaborative filtering</b> learns from behaviour (“people who bought X also bought Y”); <b>content-based</b> methods use item features such as text, category and price. Production systems usually run in stages: <b>candidate generation</b> pulls a few hundred items from millions using embeddings and ANN search, a heavier <b>ranking</b> model scores each one with rich features, and a <b>re-ranking</b> step adds diversity, freshness and business rules.</p>`,
+ code:{lang:"python", src:String.raw`import numpy as np
+
+# matrix factorization: learn a vector per user and per item
+n_users, n_items, k = 1000, 500, 32
+U = np.random.normal(0, 0.1, (n_users, k))
+V = np.random.normal(0, 0.1, (n_items, k))
+lr, reg = 0.01, 0.02
+
+for epoch in range(20):
+    for u, i, r in ratings:                    # (user, item, rating) triples
+        pu, qi = U[u].copy(), V[i].copy()
+        err = r - pu @ qi
+        U[u] += lr * (err * qi - reg * pu)
+        V[i] += lr * (err * pu - reg * qi)
+
+scores = U[42] @ V.T                           # predicted affinity for every item
+top10 = np.argsort(-scores)[:10]`},
+ qa:[["What is the cold-start problem and how do you handle it?","New users and new items have no interaction history. Use content features (item text or image embeddings, sign-up answers), popular or trending fallbacks, a short onboarding question, and exploration strategies such as bandits that deliberately show new items to learn about them."],
+     ["Why split recommendation into retrieval and ranking?","A heavy model can’t score millions of items per request within the latency budget. Cheap retrieval narrows the pool to a few hundred with high recall, then the expensive ranker spends its time where precision matters."]],
+ deep:[
+  {h:"Signals and their biases", html:`<ul><li><b>Explicit feedback</b> (ratings, likes) is clear but scarce.</li><li><b>Implicit feedback</b> (clicks, watch time, purchases, skips) is plentiful but noisy.</li><li><b>Exposure and position bias:</b> users can only click what you showed them, and top slots get more clicks regardless of quality.</li><li>A missing click is an ambiguous negative: maybe they didn’t like it, maybe they never saw it.</li></ul>`},
+  {h:"The two-tower model", html:`<pre class="diagram">user features -> user tower  -> user vector --+
+                                               +-> dot product -> score
+item features -> item tower  -> item vector --+
+item vectors are precomputed into an ANN index; only the user tower runs per request</pre><p>It’s trained on clicks or purchases with sampled negatives, so that items a user engaged with score higher than random items.</p>`},
+  {h:"Evaluating recommenders", html:`<ul><li><b>Offline:</b> recall@k, nDCG, MAP, plus catalogue coverage and diversity, using a time-based split.</li><li><b>Online:</b> click-through, conversion, watch time and retention in A/B tests. Offline gains often don’t fully carry over online.</li><li><b>Feedback loops:</b> recommending popular items makes them more popular. Monitor diversity and new-item exposure.</li><li><b>LLMs in recsys:</b> richer item embeddings from descriptions, conversational recommendations and explanations.</li></ul>`}
+ ]},
+
+{id:"ranking", s:2, title:"Search and learning to rank",
+ hook:"Retrieve broadly, rank precisely, measure with nDCG.",
+ body:`<p>Search turns a query into an ordered list. A classic pipeline has <b>query understanding</b> (spelling correction, synonyms, intent), <b>retrieval</b> (an inverted index with BM25, vectors, or both) and <b>ranking</b>. <b>Learning to rank</b> trains the ranker on relevance labels or clicks: <i>pointwise</i> models predict a score per document, <i>pairwise</i> models learn which of two documents is better, and <i>listwise</i> models optimize the whole list. Gradient-boosted LambdaMART-style rankers remain a strong baseline; cross-encoders rerank text.</p>`,
+ code:{lang:"python", src:String.raw`import numpy as np
+
+def dcg(rels):
+    rels = np.asarray(rels, dtype=float)
+    return np.sum((2 ** rels - 1) / np.log2(np.arange(2, len(rels) + 2)))
+
+def ndcg_at_k(ranked_rels, k):
+    ideal = sorted(ranked_rels, reverse=True)
+    return dcg(ranked_rels[:k]) / (dcg(ideal[:k]) or 1)
+
+# relevance labels of the results, in the order we showed them (3 = perfect)
+print(round(ndcg_at_k([3, 2, 0, 1, 2], k=5), 2))   # 0.97`},
+ qa:[["What is nDCG and why use it instead of precision@k?","nDCG rewards graded relevance and discounts good results that appear lower in the list, then normalizes against the ideal ordering so scores fall between 0 and 1. Precision@k is binary and ignores order within the top k."],
+     ["How do you learn from click logs without learning position bias?","Clicks favour top positions regardless of quality. Use unbiased learning to rank with propensity weighting (estimate how often each position is examined, often with small randomization experiments), evaluate online with interleaving, and keep a human-labelled set for offline evaluation."]],
+ deep:[
+  {h:"Pointwise, pairwise, listwise", html:`<dl class="terms"><dt>Pointwise</dt><dd>Regression or classification of each document’s relevance. Simple, but ignores the list.</dd><dt>Pairwise</dt><dd>Learn that A should rank above B (RankNet-style). Closer to what matters.</dd><dt>Listwise</dt><dd>Optimize a list metric such as nDCG directly (LambdaMART, ListNet).</dd></dl>`},
+  {h:"Features that power ranking", html:`<ul><li>Text match: BM25 scores per field, phrase matches.</li><li>Semantic: embedding similarity, cross-encoder score.</li><li>Document quality: freshness, popularity, authority, spam signals.</li><li>Personalization: user history, location, language.</li><li>Behaviour: historical click-through rate for this query and document.</li></ul>`},
+  {h:"Online evaluation", html:`<p><b>Interleaving</b> mixes results from two rankers into one list and counts which ranker’s results get clicked; it needs far less traffic than an A/B test. Always watch guardrail metrics too: zero-result rate, query reformulation rate (users rephrasing because results were bad) and latency.</p>`}
+ ]},
+
+{id:"timeseries", s:2, title:"Time series forecasting",
+ hook:"The future depends on the past, so never let the future leak into training.",
+ body:`<p>Time series are values ordered in time: sales, traffic, sensor readings, token spend. They usually combine <b>trend</b>, <b>seasonality</b> (daily, weekly, yearly) and noise. Start with baselines (last value, same day last week), then statistical models (exponential smoothing, ARIMA), machine learning on <b>lag features</b> (gradient boosting with lags, rolling means and calendar features), deep models, and pretrained forecasting foundation models. Validate only with time-ordered splits.</p>`,
+ code:{lang:"python", src:String.raw`import pandas as pd
+
+df = df.sort_values("date").set_index("date")
+for lag in (1, 7, 28):
+    df[f"lag_{lag}"] = df["sales"].shift(lag)
+df["roll_mean_7"] = df["sales"].shift(1).rolling(7).mean()   # shift first: no peeking
+df["dow"] = df.index.dayofweek
+df = df.dropna()
+
+train = df[df.index < "2026-10-01"]
+test  = df[df.index >= "2026-10-01"]       # train on the past, test on the future`},
+ qa:[["How do you validate a forecasting model?","Rolling-origin backtesting: train up to a date, forecast the horizon you care about, move the origin forward and repeat. Compare against naive and seasonal-naive baselines with MAE, MASE or sMAPE, being careful with MAPE when actual values are near zero."],
+     ["What is stationarity and why does it matter?","A stationary series has statistical properties, such as mean and variance, that don’t change over time. Many classical models assume it, so you difference, log-transform or detrend the data first, and check with plots or tests like ADF."]],
+ deep:[
+  {h:"Decompose before you model", html:`<p>Plot the series, then split it into trend, seasonal and residual parts (for example with STL decomposition). Mark holidays and one-off events. Many “model problems” are really an unmodelled holiday or a data outage.</p>`},
+  {h:"Leakage traps", html:`<ul><li>Rolling windows that include the current value.</li><li>Using covariates you won’t know at forecast time (actual weather instead of the weather forecast).</li><li>Random cross-validation instead of time-ordered folds.</li><li>Scaling or imputing with statistics from the whole series.</li></ul>`},
+  {h:"Intervals and anomalies", html:`<p>Planning needs ranges, not just a point: forecast quantiles such as P10, P50 and P90 so capacity can be sized for P90. A large residual from the forecast is also a simple anomaly detector. In AI engineering you’ll forecast token spend, GPU capacity and request traffic this way.</p>`}
+ ]},
+
+{id:"classicnlp", s:2, title:"Classic NLP: TF-IDF, NER and friends",
+ hook:"Count words smartly and tag entities, and you’ll often beat an LLM on cost.",
+ body:`<p><b>TF-IDF</b> weights a word by how often it appears in a document (term frequency) times how rare it is across all documents (inverse document frequency). With logistic regression it makes a fast, strong text classifier; <b>BM25</b> is its ranking cousin. <b>Named entity recognition (NER)</b> tags spans such as people, organizations and dates. Interviewers ask about these to see whether you reach for a cheap baseline before an LLM.</p>`,
+ code:{lang:"python", src:String.raw`from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+
+clf = make_pipeline(
+    TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
+    LogisticRegression(max_iter=1000, class_weight="balanced"),
+)
+clf.fit(train_texts, train_labels)          # trains in seconds on a laptop
+print(clf.predict(["refund not received after 10 days"]))`},
+ qa:[["When would TF-IDF with logistic regression beat an LLM?","For high-volume, narrow classification with plenty of labelled data, strict latency or cost limits, a need for explainable feature weights, or on-device use. LLMs win with few labels, subtle language or categories that change often."],
+     ["What is NER and where is it used in AI systems?","Finding and classifying entity spans such as people, organizations, places, dates and amounts. It powers PII detection and redaction, metadata extraction for RAG filters, knowledge-graph building and query understanding."]],
+ deep:[
+  {h:"TF-IDF in one formula", html:`<p class="formula">tfidf(t, d) = tf(t, d) × log(N / df(t))</p><p>If “refund” appears 3 times in a ticket and in 100 of 10,000 tickets, its IDF is log(100) ≈ 4.6, so its weight is about 13.8. A word like “the” appears in every document, so log(1) = 0 and it carries no weight.</p>`},
+  {h:"The preprocessing toolbox", html:`<dl class="terms"><dt>Tokenization</dt><dd>Split text into words or subwords.</dd><dt>Stop words</dt><dd>Very common words often removed for count-based models.</dd><dt>Stemming vs lemmatization</dt><dd>Crudely chopping endings (“running” to “run”) versus mapping to the dictionary form (“better” to “good”).</dd><dt>N-grams</dt><dd>Word pairs or triples such as “not good”, which single words miss.</dd></dl><p>Transformers need little of this, but count-based models depend on it.</p>`},
+  {h:"Sequence labelling with BIO tags", html:`<pre class="diagram">Priya   Shah    works  at  Acme   Cloud
+B-PER   I-PER   O      O   B-ORG  I-ORG</pre><p>B marks the beginning of an entity, I its inside and O outside. Models range from CRFs to fine-tuned BERT; spaCy provides ready pipelines. Evaluate with entity-level F1, where a span only counts if its boundaries and type are both right.</p>`}
+ ]},
 /* ---------------- Stage 3 ---------------- */
 {id:"nn", s:3, title:"How neural networks learn",
  hook:"Forward to predict, backward to blame, step to improve.",
@@ -579,6 +694,63 @@ def attention(Q, K, V, causal=False):
     return w @ V                             # weighted mix of values`},
  qa:[["Why divide by √d in attention?","Dot products grow with the vector dimension, pushing softmax towards nearly one-hot outputs where gradients vanish. Scaling by √d keeps the scores in a healthy range."],
      ["Encoder-only or decoder-only: which for what?","Encoder-only (BERT-style) for understanding tasks: classification, entity extraction, embeddings and rerankers. Decoder-only (GPT-style) for generation: chat, code and agents. Encoder-decoder (T5) for input-to-output tasks like translation."]]},
+{id:"gpu", s:3, title:"GPUs, mixed precision and distributed training",
+ hook:"Keep the GPU busy, keep memory small, and split the work when one GPU isn’t enough.",
+ body:`<p>Training speed depends on <b>compute</b> (how many FLOPs per second), <b>memory capacity</b> (does it fit?) and <b>memory bandwidth</b>. <b>Mixed precision</b> computes in BF16 or FP16 while keeping FP32 master weights, roughly halving memory and using fast tensor cores. <b>Gradient accumulation</b> and <b>activation checkpointing</b> trade time for memory. When one GPU isn’t enough you use <b>data parallelism</b> (DDP), <b>sharding</b> (FSDP or ZeRO), and for the largest models <b>tensor</b> and <b>pipeline</b> parallelism.</p>`,
+ code:{lang:"python", src:String.raw`import torch
+
+scaler = torch.amp.GradScaler("cuda")       # only needed for float16, not bfloat16
+accum = 4                                   # effective batch = 4 x micro-batch
+
+for step, (x, y) in enumerate(loader):
+    with torch.autocast("cuda", dtype=torch.float16):
+        loss = loss_fn(model(x.cuda()), y.cuda()) / accum
+    scaler.scale(loss).backward()
+    if (step + 1) % accum == 0:
+        scaler.step(optimizer)
+        scaler.update()
+        optimizer.zero_grad(set_to_none=True)`},
+ qa:[["What’s the difference between DDP and FSDP?","With DDP every GPU holds a full copy of the weights, gradients and optimizer state, processes different data, and averages gradients each step. FSDP (like ZeRO) shards weights, gradients and optimizer state across GPUs and gathers each layer only when needed, so much larger models fit, at the cost of more communication."],
+     ["Your training run runs out of GPU memory. What do you try?","A smaller micro-batch with gradient accumulation, mixed precision, activation checkpointing, LoRA or QLoRA instead of full fine-tuning, an 8-bit optimizer, shorter sequences, FSDP sharding, and checking for leaks such as keeping loss tensors around for logging."]],
+ deep:[
+  {h:"Where training memory goes", html:`<ul><li><b>Weights</b>, <b>gradients</b> and <b>optimizer states</b> (Adam keeps two values per parameter): about 16 bytes per parameter in mixed precision, so a 1B-parameter model needs about 16 GB before activations.</li><li><b>Activations</b> grow with batch size × sequence length × layers, and are often the largest part.</li></ul>`},
+  {h:"Parallelism strategies", html:`<dl class="terms"><dt>Data parallel</dt><dd>Same model on every GPU, different data.</dd><dt>FSDP / ZeRO</dt><dd>Shard optimizer state, then gradients, then weights (stages 1 to 3).</dd><dt>Tensor parallel</dt><dd>Split individual matrix multiplies across GPUs; needs very fast links such as NVLink.</dd><dt>Pipeline parallel</dt><dd>Different layers on different GPUs, fed with micro-batches to reduce idle “bubbles”.</dd><dt>Expert parallel</dt><dd>Spread Mixture-of-Experts experts across GPUs.</dd></dl>`},
+  {h:"Measuring efficiency", html:`<p>Track throughput (tokens or samples per second), GPU utilization and <b>MFU</b> (model FLOPs utilization: the share of the GPU’s peak you actually use). Low numbers often mean a data-loading bottleneck: add DataLoader workers, pin memory, and profile with the PyTorch profiler.</p>`}
+ ]},
+
+{id:"scaling", s:3, title:"Scaling laws, pretraining and RLHF",
+ hook:"More parameters, more data, more compute, in the right ratio; then teach it to be helpful.",
+ body:`<p><b>Pretraining</b> teaches a model to predict the next token over trillions of tokens of web text, code and books. <b>Scaling laws</b> show that loss falls predictably as a power law in parameters, data and compute. The <b>Chinchilla</b> result: for a fixed compute budget, scale parameters and data together, about 20 tokens per parameter. Many modern models train far beyond that so they are cheaper to run. <b>Post-training</b> then adds supervised fine-tuning, preference optimization (RLHF or DPO) and reinforcement learning on verifiable tasks to build reasoning.</p>`,
+ note:`<b>Rule of thumb:</b> training compute ≈ 6 × parameters × tokens.<br>A 7B model on 2 trillion tokens: 6 × 7×10⁹ × 2×10¹² ≈ 8.4×10²² FLOPs.<br>On a GPU delivering about 10¹⁵ FLOP/s at 40% utilization, that’s roughly 2.1×10⁸ GPU-seconds, about 58,000 GPU-hours. Back-of-envelope maths like this impresses in interviews.`,
+ qa:[["What did the Chinchilla paper show?","That many large models were undertrained. For a fixed compute budget, the loss-optimal choice grows parameters and training tokens roughly equally, around 20 tokens per parameter, so a smaller model trained on more data can beat a larger, undertrained one."],
+     ["Describe RLHF end to end.","Collect prompts and human comparisons of model responses, train a reward model to predict which response people prefer, then optimize the language model with reinforcement learning (often PPO) to maximize that reward, with a KL penalty that keeps it close to the supervised model. Risks include reward hacking and sycophancy; DPO is a simpler alternative that skips the reward model."]],
+ deep:[
+  {h:"The pretraining data pipeline", html:`<ol><li>Collect web crawls, code, books and papers.</li><li>Deduplicate exactly and approximately (MinHash), since repeated text is memorized.</li><li>Filter for quality with classifiers, and remove toxic content and PII.</li><li>Identify languages and decide the <b>data mix</b> (how much code, maths, each language).</li><li>Decontaminate: remove benchmark test questions so evaluations stay honest.</li><li>Train the tokenizer on a representative sample.</li></ol>`},
+  {h:"Post-training stages", html:`<div class="tblwrap"><table class="tbl"><tr><th>Stage</th><th>Data</th><th>Purpose</th></tr><tr><td>SFT</td><td>Prompt and ideal-response pairs</td><td>Follow instructions, chat format</td></tr><tr><td>Reward modelling</td><td>Human or AI preference comparisons</td><td>Score responses</td></tr><tr><td>RLHF (PPO)</td><td>Prompts plus reward model</td><td>Optimize for preferred behaviour</td></tr><tr><td>DPO</td><td>Chosen and rejected pairs</td><td>Preference tuning without RL</td></tr><tr><td>RL with verifiable rewards</td><td>Maths answers, code tests</td><td>Longer, more reliable reasoning</td></tr><tr><td>Safety training</td><td>Red-team data, written principles</td><td>Refuse harmful requests, stay honest</td></tr></table></div>`},
+  {h:"Evaluation caveats", html:`<p>New abilities can appear quite suddenly with scale, and benchmark scores can be inflated by contamination or by tuning to a specific test. That’s why your own task-specific evals matter more than leaderboard positions.</p>`}
+ ]},
+
+{id:"diffusion", s:3, title:"Diffusion models: image and video generation",
+ hook:"Learn to remove a little noise; repeat until a picture appears.",
+ body:`<p>Diffusion models learn to reverse a noising process. During training, images get random amounts of Gaussian noise and a network (a U-Net or a diffusion transformer) learns to predict that noise. To generate, you start from pure noise and denoise step by step, guided by an embedding of the text prompt. <b>Latent diffusion</b> works in a compressed space produced by an autoencoder, which makes it far cheaper. <b>Classifier-free guidance</b> strengthens prompt-following, and video models extend the idea across time with temporal attention.</p>`,
+ code:{lang:"python", src:String.raw`for images, captions in loader:
+    z = vae.encode(images)                     # work in a small latent space
+    t = torch.randint(0, T, (len(z),))         # random noise level per image
+    noise = torch.randn_like(z)
+    z_noisy = scheduler.add_noise(z, noise, t)
+    pred = denoiser(z_noisy, t, text_encoder(captions))
+    loss = F.mse_loss(pred, noise)             # learn to predict the added noise
+    loss.backward(); opt.step(); opt.zero_grad()`},
+ qa:[["What is classifier-free guidance?","During training, captions are sometimes dropped so the model learns both prompted and unprompted predictions. When sampling, you push the prediction away from the unprompted one towards the prompted one by a guidance scale. Higher values follow the prompt more closely but reduce diversity and can look oversaturated."],
+     ["Why run diffusion in a latent space?","Denoising full-resolution pixels is very expensive. An autoencoder compresses images (for example 8× smaller per side), diffusion runs in that small space, and the decoder turns the result back into pixels, saving huge amounts of compute with little quality loss."]],
+ deep:[
+  {h:"Forward and reverse processes", html:`<pre class="diagram">forward (training):  clean image -> a bit noisier -> ... -> pure noise
+reverse (generation): pure noise -> slightly cleaner -> ... -> new image
+                      each step: the network predicts the noise to remove,
+                      conditioned on the prompt</pre>`},
+  {h:"Making sampling faster", html:`<ul><li>Better samplers (DDIM, DPM-Solver) need tens of steps instead of hundreds.</li><li>Distillation produces models that generate in one to four steps.</li><li>Flow matching and consistency models learn straighter paths from noise to image.</li></ul>`},
+  {h:"Control and safety", html:`<ul><li>Control: negative prompts, image-to-image, inpainting, ControlNet (follow edges or a pose), LoRA style adapters.</li><li>Safety: filter prompts and outputs, add provenance metadata or watermarks (for example C2PA content credentials), and treat deepfakes of real people as a serious harm.</li></ul>`}
+ ]},
 /* ---------------- Stage 4 ---------------- */
 {id:"llm", s:4, title:"LLM fundamentals: tokens and sampling", widget:"sampling",
  hook:"Tokens in, probabilities out. Temperature sets the boldness, top-p sets the shortlist.",
@@ -771,6 +943,168 @@ def distill_loss(student_logits, teacher_logits, labels, T=2.0, alpha=0.5):
  qa:[["How would you process scanned invoices today?","Send page images to a multimodal model with a strict output schema, validate the fields (totals add up, dates parse), route low-confidence cases to human review, and evaluate against a labelled set of real invoices."],
      ["How does an LLM ‘see’ an image?","The image is cut into small patches, a vision encoder (usually a Vision Transformer) turns each patch into an embedding, a projection layer maps those into the language model’s embedding space, and the model attends over image and text tokens together."]]},
 
+{id:"voice", s:4, title:"Voice agents and speech AI", latest:true,
+ hook:"Listen, think, speak in under a second, and let people interrupt.",
+ body:`<p>Voice agents chain <b>speech-to-text</b> (ASR), an LLM and <b>text-to-speech</b> (TTS), or use a native <b>speech-to-speech</b> model. The hard parts are latency and turn-taking: <b>voice activity detection</b> (VAD) to know when the user has finished, streaming every stage, handling <b>barge-in</b> (the user interrupting), and phone-line constraints. Aim for roughly a second or less from the end of the user’s speech to the first audio back.</p>`,
+ note:`<b>A typical latency budget</b><br>End-of-speech detection: 200 to 300 ms<br>Final transcript: 100 to 300 ms<br>LLM time to first token: 200 to 500 ms<br>TTS first audio: 100 to 200 ms<br>Total: about 0.6 to 1.3 seconds. Stream each stage into the next rather than waiting for it to finish.`,
+ qa:[["Cascade (ASR, LLM, TTS) or native speech-to-speech?","A cascade is modular, lets you pick the best component for each step, and gives you text for logging, evals and guardrails, but adds latency and loses tone of voice. Speech-to-speech is faster and keeps emotion and natural interruptions, but is harder to inspect and control."],
+     ["How do you handle a user interrupting the agent?","Keep listening while speaking, detect user speech with VAD, stop playback immediately, cancel the in-flight generation, trim the conversation history to what was actually spoken, and respond to the new input. Echo cancellation stops the agent hearing itself."]],
+ deep:[
+  {h:"The pipeline", html:`<pre class="diagram">mic -> VAD -> streaming ASR -> LLM (+ tools) -> streaming TTS -> speaker
+          ^                                                     |
+          +------------ barge-in: user speaks, stop TTS <-------+</pre>`},
+  {h:"Speech recognition details", html:`<ul><li><b>Word error rate (WER)</b> is the standard metric: substitutions, deletions and insertions divided by words spoken.</li><li>Streaming ASR gives partial transcripts early; batch ASR is more accurate.</li><li>Domain vocabulary (product names, people’s names) often needs custom hints.</li><li><b>Diarization</b> works out who spoke when.</li></ul>`},
+  {h:"Evaluating and securing voice agents", html:`<p>Measure WER, latency percentiles per stage, task completion, interruption handling and voice naturalness (often rated as a mean opinion score). For safety, get consent for voice cloning, follow call-recording laws, and treat audio as containing PII.</p>`}
+ ]},
+
+{id:"docparse", s:4, title:"Document parsing and OCR",
+ hook:"Garbage in, garbage retrieved: most RAG quality is won or lost at parsing.",
+ body:`<p>Real documents are PDFs, scans, slides, spreadsheets and HTML. Digital PDFs contain text but in messy layouts (columns, headers, footers, tables); scanned pages need <b>OCR</b>. <b>Layout-aware parsers</b> detect reading order, headings, tables and figures, and multimodal LLMs can read page images directly. The goal is clean, structured output (Markdown or JSON) that keeps headings and tables intact and records page numbers and positions for citations.</p>`,
+ code:{lang:"python", src:String.raw`def parse_page(page) -> list[dict]:
+    if page.has_text_layer():
+        blocks = layout_parser(page)          # headings, paragraphs, tables, reading order
+    else:
+        blocks = ocr(page.image(dpi=300))     # scanned page
+    out = []
+    for b in blocks:
+        if b.type == "table":
+            out.append({"type": "table", "markdown": b.to_markdown(), "page": page.no})
+        elif b.type == "figure":
+            out.append({"type": "figure", "caption": vlm_describe(b.image), "page": page.no})
+        else:
+            out.append({"type": b.type, "text": b.text, "page": page.no, "bbox": b.bbox})
+    return out`},
+ qa:[["How would you handle tables in PDFs for RAG?","Detect tables with a layout model, convert them to Markdown or HTML with their headers, keep each table (or groups of rows with the header repeated) in one chunk, add a one-line summary, optionally store the rows in SQL for numeric questions, and test with table-specific eval questions."],
+     ["OCR engine or multimodal LLM for scanned documents?","An OCR engine is cheaper, faster, deterministic and gives bounding boxes. A multimodal LLM copes better with complex layouts and handwriting and can extract meaning directly, but costs more and can invent text. A common hybrid: OCR and layout first, a multimodal model for hard pages, then field validation."]],
+ deep:[
+  {h:"Document types and their traps", html:`<div class="tblwrap"><table class="tbl"><tr><th>Type</th><th>Typical problem</th></tr><tr><td>Digital PDF</td><td>Columns read in the wrong order, headers and footers repeated on every page</td></tr><tr><td>Scanned PDF</td><td>No text layer; skewed or blurry pages</td></tr><tr><td>Slides</td><td>Text scattered in boxes; meaning lives in diagrams</td></tr><tr><td>Spreadsheets</td><td>Merged cells, several tables on one sheet</td></tr><tr><td>HTML</td><td>Navigation and boilerplate around the real content</td></tr></table></div>`},
+  {h:"Tool categories", html:`<ul><li><b>PDF text extractors:</b> pdfplumber, PyMuPDF.</li><li><b>Parsing toolkits</b> with layout models: Docling, Unstructured.</li><li><b>OCR:</b> Tesseract or cloud OCR services.</li><li><b>Multimodal LLMs</b> for complex pages and figures.</li></ul>`},
+  {h:"Evaluating parsing", html:`<p>Compare extracted text against a hand-checked sample (character error rate), check table cell accuracy, and above all measure the downstream effect: retrieval hit rate on questions whose answers sit in tables, figures and multi-column pages.</p>`}
+ ]},
+
+{id:"text2sql", s:4, title:"Text-to-SQL",
+ hook:"Give the model the right schema, let it write SQL, and never give it write access.",
+ body:`<p>Text-to-SQL turns “revenue by region last quarter” into a query. Accuracy depends mostly on context: the relevant tables and columns (<b>schema linking</b>), column descriptions, sample values, business definitions (what counts as an “active user”) and a few examples of good queries. Run the result under a <b>read-only role</b> with row limits and timeouts, validate the SQL before executing it, and show users the query and results so they can check them.</p>`,
+ code:{lang:"python", src:String.raw`def answer_with_sql(question: str, user) -> dict:
+    tables = schema_retriever.top_tables(question, k=5)      # schema linking
+    prompt = build_prompt(question, ddl_for(tables), glossary_for(tables),
+                          examples=similar_examples(question, k=3))
+    sql = llm(prompt)
+    for attempt in range(2):
+        check_read_only(sql)                  # parse it: one SELECT, no DDL or DML
+        sql = enforce_limit(sql, 1000)
+        try:
+            rows = readonly_db(user).execute(sql, timeout_s=10)   # row-level security
+            return {"sql": sql, "rows": rows}
+        except DatabaseError as e:
+            sql = llm(fix_prompt(prompt, sql, str(e)))           # one repair attempt
+    raise RuntimeError("could not produce a valid query")`},
+ qa:[["How do you evaluate text-to-SQL?","By execution accuracy: run the generated and reference queries and compare result sets, not SQL text, because many different queries are equivalent. Use real business questions including ambiguous ones, joins and date logic, and track error types."],
+     ["What are the security risks of text-to-SQL?","The model can be manipulated into destructive statements, queries beyond the user’s rights, or very expensive queries. Use a read-only role with row-level security per user, parse and allow only single SELECT statements, add timeouts, limits and cost checks, and never put credentials in the prompt."]],
+ deep:[
+  {h:"Schema linking at scale", html:`<p>Real warehouses have thousands of tables. Write descriptions for tables and columns, embed them, and retrieve only the relevant few per question. Better still, point the model at a <b>semantic layer</b>: curated views and metric definitions, so “revenue” always means the same calculation.</p>`},
+  {h:"Common failure modes", html:`<div class="tblwrap"><table class="tbl"><tr><th>Failure</th><th>Fix</th></tr><tr><td>Wrong join or double counting</td><td>Document join keys; provide example queries</td></tr><tr><td>Wrong date range or time zone</td><td>Give today’s date and the time zone in the prompt</td></tr><tr><td>Ambiguous business term</td><td>Glossary, or ask a clarifying question</td></tr><tr><td>Invented column</td><td>Validate against the schema before running</td></tr></table></div>`},
+  {h:"Good user experience", html:`<p>Show the SQL and a plain-language explanation of assumptions, ask when the question is ambiguous, sanity-check results (row counts, nulls, unexpected zeros), and offer a chart for trends.</p>`}
+ ]},
+
+{id:"graphrag", s:4, title:"Knowledge graphs and GraphRAG",
+ hook:"When the answer is spread across many documents, connect the dots before you search.",
+ body:`<p>A <b>knowledge graph</b> stores entities as nodes and relationships as edges: Acme —buys from→ Beta. Vector RAG finds similar passages, but struggles with questions that need <b>multi-hop</b> links (“which suppliers of our biggest customer had outages?”) or a <b>global</b> view (“what themes recur across all incident reports?”). <b>GraphRAG</b> uses an LLM to extract entities and relations, builds a graph, often groups it into communities with summaries, and answers using graph traversal plus the linked source text.</p>`,
+ code:{lang:"cypher", src:String.raw`// Neo4j Cypher: a multi-hop question as a graph query
+MATCH (c:Customer {name: "Acme"})-[:BUYS_FROM]->(s:Supplier)-[:HAD]->(o:Outage)
+WHERE o.date >= date("2026-01-01")
+RETURN s.name, count(o) AS outages
+ORDER BY outages DESC;`},
+ qa:[["When would you choose GraphRAG over vector RAG?","When questions need multi-hop relationships, summaries across a whole corpus, or explicit structure such as org charts, supply chains and dependencies. For simple lookup questions it isn’t worth it, because building and maintaining the graph is expensive."],
+     ["What are the costs and risks of building a graph with an LLM?","Extraction is costly at scale, the same entity appears under different names (Acme Inc, ACME) and must be merged, wrong or invented relations spread into answers, and the schema needs ongoing maintenance. Measure extraction precision and recall on a hand-labelled sample."]],
+ deep:[
+  {h:"Building the graph", html:`<ol><li>Define the schema: entity types and relation types you care about.</li><li>Extract entities and relations from each chunk with an LLM.</li><li><b>Entity resolution:</b> merge duplicates.</li><li>Store every node and edge with provenance (the source chunk id) for citations.</li><li>Optionally detect communities (for example with the Leiden algorithm) and summarize each one.</li></ol>`},
+  {h:"Query strategies", html:`<dl class="terms"><dt>Local search</dt><dd>Find the entities named in the question, expand to their neighbours, pull the linked text.</dd><dt>Global search</dt><dd>Map-reduce over community summaries for corpus-wide questions.</dd><dt>Text-to-Cypher</dt><dd>Generate a graph query, with the same safety rules as text-to-SQL.</dd><dt>Hybrid</dt><dd>Combine graph neighbours with vector search results.</dd></dl>`},
+  {h:"Storage options", html:`<p>Graph databases such as Neo4j (Cypher) or Amazon Neptune suit large, query-heavy graphs. For a few hundred thousand edges, two Postgres tables (nodes and edges) with recursive queries are often enough.</p>`}
+ ]},
+
+{id:"agentmemory", s:4, title:"Agent memory design",
+ hook:"Decide what to remember, where to keep it, when to recall it and when to forget.",
+ body:`<p>Memory makes agents useful across steps and sessions. <b>Working memory</b> is the current context; <b>episodic memory</b> records what happened in past sessions; <b>semantic memory</b> holds facts (“prefers Python”, “works in AppSec”); <b>procedural memory</b> holds learned instructions and skills. The design questions are: what gets written and who decides, how it’s stored, how it’s retrieved (relevance, recency, importance) and how it’s updated or forgotten.</p>`,
+ code:{lang:"python", src:String.raw`def remember(user_id: str, conversation: list[dict]) -> None:
+    facts = llm_json(EXTRACT_FACTS_PROMPT, conversation)  # [{"fact", "type", "confidence"}]
+    for f in facts:
+        if f["confidence"] < 0.8 or looks_like_instruction(f["fact"]):
+            continue                          # don't store guesses or injected orders
+        existing = memory.search(user_id, f["fact"], k=1)
+        if existing and contradicts(existing[0], f):
+            memory.update(existing[0].id, f, source="conversation")
+        else:
+            memory.add(user_id, f, source="conversation", expires_in_days=180)
+
+def recall(user_id: str, query: str) -> list[str]:
+    return [h.fact for h in memory.search(user_id, query, k=5) if h.score > 0.5]`},
+ qa:[["What are the risks of long-term memory?","Stale or wrong facts that persist, storing sensitive data without consent, memory poisoning where an injected instruction is saved and resurfaces in later sessions, and context bloat. Use confidence thresholds, provenance, expiry, user-visible memory with edit and delete, and never store instructions as facts."],
+     ["How do you decide which memories go into the context?","Retrieve by relevance to the current task, weight by recency and importance, cap the tokens, prefer summaries to raw transcripts, include only memory the user is entitled to, and check with evals that memory actually improves task success."]],
+ deep:[
+  {h:"Storage patterns", html:`<dl class="terms"><dt>Profile document</dt><dd>A small set of structured facts always included in context.</dd><dt>Vector memory</dt><dd>Many facts or snippets retrieved by similarity.</dd><dt>Session summaries</dt><dd>Compressed records of past conversations.</dd><dt>Notes files</dt><dd>Scratchpads an agent writes during long tasks and rereads later.</dd><dt>Structured state</dt><dd>Database rows for task status, orders, tickets.</dd></dl>`},
+  {h:"Scoring what to recall", html:`<p class="formula">score = a × relevance + b × recency + c × importance</p><p>This idea from research on generative agents balances “related to now” with “happened recently” and “mattered a lot”. Tune the weights with evals.</p>`},
+  {h:"Privacy and control", html:`<p>Tell users what is remembered and let them view, edit and delete it. Honour deletion requests across memory stores, keep memory isolated per user and tenant, and encrypt it at rest.</p>`}
+ ]},
+
+{id:"computeruse", s:4, title:"Computer-use and browser agents", latest:true,
+ hook:"Screenshot, decide, click, check: an agent that uses software the way a person does.",
+ body:`<p>Computer-use agents operate a graphical interface. They take a screenshot (sometimes also the page’s accessibility tree or DOM), decide the next action (click at coordinates, type, scroll, press a key), perform it, look at the new screen and repeat. They help where no API exists: legacy apps, web forms, UI testing. They are slower, costlier and more brittle than API calls, and highly exposed to prompt injection from the pages they read.</p>`,
+ code:{lang:"python", src:String.raw`for step in range(MAX_STEPS):
+    shot = browser.screenshot()
+    action = model.next_action(goal, shot, history)   # {"type": "click", "x": 412, "y": 230}
+    if action["type"] == "done":
+        break
+    if is_sensitive(action, browser.url):             # payments, logins, sending
+        if not ask_human(action, shot):
+            break
+    browser.perform(action)
+    history.append(action)`},
+ qa:[["When should you use a computer-use agent rather than an API?","Only when no reliable API exists, or for end-to-end UI testing. APIs are faster, cheaper, deterministic and easier to secure. Fixed, repetitive flows suit scripted automation; agents suit flows that vary."],
+     ["How do you make a browser agent safer?","Use an isolated browser profile with no saved logins (or only scoped test accounts), an allowlist of domains, treat page content as untrusted, require approval for purchases, sends and credential entry, stop on unexpected pages, record sessions and cap the number of steps."]],
+ deep:[
+  {h:"How the agent perceives the screen", html:`<dl class="terms"><dt>Screenshots</dt><dd>Work on any app, but the model must locate things by pixels.</dd><dt>DOM or accessibility tree</dt><dd>Precise elements and labels, cheaper in tokens, web or supported apps only.</dd><dt>Set-of-marks</dt><dd>Number the clickable elements on the screenshot so the model can say “click 14”.</dd></dl>`},
+  {h:"Reliability tactics", html:`<ul><li>Verify after each action that the screen changed as expected.</li><li>Wait for pages to load; retry flaky steps.</li><li>Fix the screen resolution and start from a known state.</li><li>Break the goal into sub-goals with checkpoints.</li><li>Hand over to a human when stuck.</li></ul>`},
+  {h:"Evaluating", html:`<p>Use a suite of realistic tasks on real or cloned websites, and measure success rate, steps, time, cost and safety violations, running each task several times.</p>`}
+ ]},
+
+{id:"frameworks", s:4, title:"Agent frameworks in practice",
+ hook:"Frameworks save boilerplate; understanding the loop saves you when they break.",
+ body:`<p>Frameworks provide tool calling, state, memory, tracing, retries and human-in-the-loop hooks. <b>LangGraph</b> models an agent as a graph of steps with shared state and checkpoints; <b>LlamaIndex</b> focuses on data ingestion and RAG; <b>CrewAI</b> organizes role-based teams of agents; <b>AutoGen</b> builds multi-agent conversations; model providers ship their own agent SDKs. Choose based on control, observability, persistence and lock-in. Many production teams use a thin framework or their own small loop.</p>`,
+ code:{lang:"python", src:String.raw`from typing import TypedDict
+from langgraph.graph import StateGraph, END
+
+class State(TypedDict):
+    question: str
+    docs: list[str]
+    answer: str
+
+def retrieve(state: State) -> dict:
+    return {"docs": search(state["question"])}
+
+def generate(state: State) -> dict:
+    return {"answer": llm_answer(state["question"], state["docs"])}
+
+def route(state: State) -> str:
+    return "generate" if state["docs"] else "fallback"
+
+g = StateGraph(State)
+g.add_node("retrieve", retrieve)
+g.add_node("generate", generate)
+g.add_node("fallback", lambda s: {"answer": "I couldn't find that."})
+g.set_entry_point("retrieve")
+g.add_conditional_edges("retrieve", route)
+g.add_edge("generate", END)
+g.add_edge("fallback", END)
+app = g.compile()
+print(app.invoke({"question": "How do I rotate an API key?"})["answer"])`},
+ qa:[["Framework or your own loop?","A framework when you want speed, built-in persistence, tracing and approval steps, and shared team conventions. Your own loop when you need full control, few dependencies, an unusual flow, or the framework hides behaviour you need to see. Either way, keep business logic separate so you can switch."],
+     ["What should you look for in an agent framework?","Explicit control flow, state persistence and resumability, streaming, tracing and OpenTelemetry support, human-in-the-loop interrupts, testability, support for several model providers and MCP, and active maintenance."]],
+ deep:[
+  {h:"The landscape", html:`<div class="tblwrap"><table class="tbl"><tr><th>Option</th><th>Strength</th></tr><tr><td>LangGraph</td><td>Explicit state graphs, checkpoints, human approval steps</td></tr><tr><td>LlamaIndex</td><td>Ingestion, indexes and query engines for RAG</td></tr><tr><td>CrewAI</td><td>Quick role-based multi-agent setups</td></tr><tr><td>AutoGen</td><td>Multi-agent conversation patterns</td></tr><tr><td>Provider agent SDKs</td><td>Tight integration with one provider’s models and tools</td></tr><tr><td>Plain code</td><td>Full control and transparency</td></tr></table></div><p>This space changes fast, so check current docs before choosing.</p>`},
+  {h:"Patterns frameworks implement", html:`<ul><li>State machines or graphs instead of a single free-running loop.</li><li>Checkpoints so a run can pause for approval and resume later.</li><li>Retries, timeouts and tool error handling.</li><li>Sub-agents and tool registries.</li></ul>`},
+  {h:"Pitfalls", html:`<p>Hidden built-in prompts, frequent breaking changes, extra layers to debug, and code that is hard to unit-test. Pin versions, write integration tests against recorded model responses, and trace every step.</p>`}
+ ]},
 /* ---------------- Stage 5 ---------------- */
 {id:"evals", s:5, title:"Evals: measuring LLM quality",
  hook:"No eval, no change. Measure before you touch the prompt.",
@@ -843,6 +1177,106 @@ print(np.abs(w - w_hat).max()) # ~0.006: a small rounding error`},
  qa:[["What is the KV cache and why does it matter?","During generation each new token attends to all previous tokens. Caching their keys and values avoids recomputing them at every step, which makes generation much faster, but it uses a lot of GPU memory that grows with context length and batch size."],
      ["Hosted API or self-hosted open model?","Hosted: fastest to ship, top quality, no GPU operations, pay per token. Self-hosted: data control, predictable cost at high volume and customization, but you own scaling, uptime and upgrades. Decide using volume, privacy needs and an eval of quality."]]},
 
+{id:"mlops", s:5, title:"MLOps: experiments, registry and pipelines",
+ hook:"If you can’t reproduce it, you can’t ship it: track data, code, config and results together.",
+ body:`<p>MLOps brings engineering discipline to the model lifecycle. <b>Experiment tracking</b> (MLflow, Weights & Biases) records parameters, metrics, code version and artifacts for every run. A <b>model registry</b> versions models and moves them through stages such as staging and production with approvals. <b>Pipelines</b> (Airflow, Kubeflow, Prefect, Dagster) automate data preparation, training, evaluation and deployment. <b>Data versioning</b> and <b>feature stores</b> (such as Feast) keep training and serving consistent.</p>`,
+ code:{lang:"python", src:String.raw`import mlflow
+from sklearn.metrics import f1_score
+
+mlflow.set_experiment("ticket-classifier")
+with mlflow.start_run():
+    mlflow.log_params({"model": "lightgbm", "lr": 0.05, "data_version": "2026-12-01"})
+    model.fit(X_train, y_train)
+    f1 = f1_score(y_val, model.predict(X_val), average="macro")
+    mlflow.log_metric("val_macro_f1", f1)
+    mlflow.sklearn.log_model(model, "model", registered_model_name="ticket-classifier")`},
+ qa:[["What is training-serving skew and how do you prevent it?","Features computed differently in training and in production (different code, timing or data sources), so the model sees inputs it wasn’t trained on. Share feature code or use a feature store, log the features actually served and compare distributions, and use point-in-time correct joins when building training data."],
+     ["What should a good ML pipeline automate?","Data validation, feature computation, training, evaluation against the current model with quality gates, registering the new version, deploying to staging, a canary release and monitoring, all reproducible from versioned data and code, with retraining triggers."]],
+ deep:[
+  {h:"The lifecycle", html:`<pre class="diagram">data -> validate -> features -> train -> evaluate -> register -> deploy -> monitor
+  ^                                                                      |
+  +-------------------- retrain on drift or new data <-------------------+</pre>`},
+  {h:"What to version", html:`<ul><li>Code (git) and configuration.</li><li>Data: snapshots or content hashes, with lineage to the source.</li><li>Environment: the exact container image.</li><li>Model artifacts and their evaluation results.</li><li>For LLM apps: prompts, model names and retrieval settings too.</li></ul>`},
+  {h:"How LLMOps differs", html:`<p>With hosted LLMs you train rarely but change prompts, models and retrieval often, so the “model” to version is the whole configuration. Evaluation runs on golden sets and judges replace most training runs, and a prompt registry plus a gateway become core infrastructure.</p>`}
+ ]},
+
+{id:"deploy", s:5, title:"Deploying models: Kubernetes, rollouts and drift",
+ hook:"Ship to a few, watch closely, roll back fast, and keep watching because the world drifts.",
+ body:`<p>Models usually run as containers on <b>Kubernetes</b> or on managed platforms (SageMaker, Vertex AI, Azure ML). Release safely with <b>shadow</b> deployments (the new model sees real traffic but doesn’t answer), <b>canary</b> releases (a small share of users first), <b>A/B tests</b> and <b>blue-green</b> switches. After launch, monitor <b>data drift</b> (inputs change), <b>concept drift</b> (the relationship between inputs and outcomes changes) and plain performance decay.</p>`,
+ code:{lang:"yaml", src:String.raw`apiVersion: apps/v1
+kind: Deployment
+metadata: { name: reranker }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: reranker } }
+  template:
+    metadata: { labels: { app: reranker, version: v7 } }
+    spec:
+      containers:
+        - name: reranker
+          image: registry.example.com/reranker:v7
+          resources:
+            requests: { cpu: "2", memory: 4Gi, nvidia.com/gpu: 1 }
+            limits:   { memory: 6Gi, nvidia.com/gpu: 1 }
+          readinessProbe: { httpGet: { path: /health, port: 8000 } }`},
+ qa:[["Shadow, canary, A/B or blue-green: when do you use which?","Shadow to check correctness and latency with zero user impact. Canary to limit the blast radius of a new version, with automatic rollback on bad metrics. A/B to measure business impact with statistics. Blue-green for an instant switch and instant rollback of a whole environment."],
+     ["How do you detect data drift?","Compare live input distributions with the training reference using measures such as PSI or a KS test (or embedding distances for text), watch the distribution and confidence of predictions, alert on thresholds, and confirm with delayed labels before retraining."]],
+ deep:[
+  {h:"Kubernetes in six terms", html:`<dl class="terms"><dt>Pod</dt><dd>One or more containers scheduled together.</dd><dt>Deployment</dt><dd>Keeps N replicas running and rolls out new versions.</dd><dt>Service</dt><dd>A stable network address in front of pods.</dd><dt>HPA</dt><dd>Horizontal Pod Autoscaler: adds pods when load rises.</dd><dt>Requests and limits</dt><dd>The CPU, memory and GPU a container reserves and may not exceed.</dd><dt>Node pool</dt><dd>A group of machines, for example GPU nodes, that pods can be pinned to.</dd></dl>`},
+  {h:"Rollout strategies compared", html:`<div class="tblwrap"><table class="tbl"><tr><th>Strategy</th><th>User impact</th><th>Answers</th></tr><tr><td>Shadow</td><td>None</td><td>Does it work and is it fast enough?</td></tr><tr><td>Canary</td><td>A small share</td><td>Is it safe to roll out further?</td></tr><tr><td>A/B test</td><td>Split groups</td><td>Is it better for the business?</td></tr><tr><td>Blue-green</td><td>All at once, reversible</td><td>Can we switch and roll back instantly?</td></tr></table></div>`},
+  {h:"Measuring drift", html:`<p class="formula">PSI = Σ (actual% − expected%) × ln(actual% / expected%)</p><p>A common rule of thumb: below 0.1 stable, 0.1 to 0.25 worth watching, above 0.25 significant. For LLM apps, watch topic drift by clustering query embeddings, new intents appearing, and a rising rate of “I don’t know” answers.</p>`}
+ ]},
+
+{id:"gateway", s:5, title:"LLM gateways and model routing",
+ hook:"One front door for every model: keys, limits, logs, fallbacks and the cheapest model that’s good enough.",
+ body:`<p>An <b>LLM gateway</b> sits between your applications and model providers. It keeps API keys in one place, enforces rate limits and budgets per team, logs and traces calls, redacts PII, caches, retries and fails over between providers or regions, and offers one API across models. <b>Routing</b> sends each request to the right model: by simple rules (feature, user tier), by a classifier that predicts difficulty, or as a <b>cascade</b> that tries a cheap model first and escalates when confidence is low.</p>`,
+ code:{lang:"python", src:String.raw`ROUTES = [                                    # checked in order
+    (lambda r: r.task in {"classify", "extract"}, "small-fast"),
+    (lambda r: r.needs_reasoning,                  "reasoning-large"),
+    (lambda r: True,                               "general-medium"),
+]
+FALLBACKS = {"reasoning-large": "general-medium", "general-medium": "small-fast"}
+
+def call(req):
+    model = next(m for cond, m in ROUTES if cond(req))
+    budget.check(req.team, est_cost(model, req))     # per-team spend limit
+    try:
+        return provider.complete(model, req.messages, timeout=20)
+    except (Timeout, RateLimited, ServerError):
+        fallback = FALLBACKS.get(model)
+        if fallback is None:
+            raise
+        return provider.complete(fallback, req.messages, timeout=20)`},
+ qa:[["Why put a gateway in front of LLM providers?","Apps never hold provider keys, costs are attributed and capped per team, rate limits and redaction are applied consistently, caching and failover live in one place, and you can swap models without changing application code."],
+     ["How would you evaluate a model router?","On a labelled eval set, compare the router’s quality and cost against always using the large model and always using the small one, and plot the cost–quality trade-off. In production, monitor escalation rates and quality per route, and study cases where easy-looking requests turned out to be hard."]],
+ deep:[
+  {h:"What a gateway is responsible for", html:`<ul><li><b>Security:</b> key custody, authentication, PII redaction, policy checks.</li><li><b>Cost:</b> budgets, quotas, attribution, caching.</li><li><b>Reliability:</b> retries with backoff, failover, circuit breakers, timeouts.</li><li><b>Observability:</b> traces, token counts, latency, errors per model and team.</li></ul>`},
+  {h:"Routing strategies", html:`<dl class="terms"><dt>Static rules</dt><dd>Route by feature, tenant or user tier.</dd><dt>Classifier</dt><dd>A small model predicts how hard the request is.</dd><dt>Cascade</dt><dd>Cheap model first, escalate on low confidence or failed validation.</dd><dt>Semantic routing</dt><dd>Match the query embedding to known intents.</dd><dt>Load-aware</dt><dd>Pick by current latency, rate-limit headroom or region.</dd></dl>`},
+  {h:"Failover pitfalls", html:`<ul><li>Different models respond differently to the same prompt, so eval your prompts on the fallback models too.</li><li>Avoid retry storms: exponential backoff with jitter and circuit breakers.</li><li>Make tool-using flows idempotent so a retry doesn’t repeat side effects.</li><li>Check data-residency rules before failing over to another region.</li></ul>`}
+ ]},
+
+{id:"responsible", s:5, title:"Responsible AI: fairness and explainability",
+ hook:"Measure who it fails, explain why it decided, and write down what it shouldn’t be used for.",
+ body:`<p>Responsible AI means models that work fairly, transparently and accountably. <b>Fairness:</b> check performance and outcomes across groups such as gender, age, region and language, because bias can come from the data, the labels, proxy features or how the system is used. <b>Explainability:</b> global views (what matters overall) and local ones (why this decision), using tools such as SHAP and counterfactuals; for LLM apps, citations show where an answer came from. <b>Documentation</b> such as model cards records intended use, limits and evaluation results.</p>`,
+ code:{lang:"python", src:String.raw`import pandas as pd
+from sklearn.metrics import recall_score
+
+df["pred"] = model.predict(X_test)
+report = df.groupby("region").apply(lambda g: pd.Series({
+    "n": len(g),
+    "approval_rate": g.pred.mean(),
+    "recall": recall_score(g.label, g.pred),
+}))
+print(report)
+# big gaps in approval rate (demographic parity) or recall (equal opportunity)
+# between groups are a signal to investigate data, labels and features`},
+ qa:[["Name two fairness metrics and how they differ.","Demographic parity asks for equal positive-prediction rates across groups regardless of the true label. Equal opportunity asks for equal true-positive rates (recall). Equalized odds requires equal true-positive and false-positive rates. They can conflict, so choose based on which harm matters in context."],
+     ["How would you explain a model’s decision to a non-technical stakeholder?","Give the top factors behind this decision in plain language (from SHAP values), a counterfactual (“it would have been approved if…”), what usually matters overall, and how confident the model is and where it’s weak. For LLM answers, show the sources used."]],
+ deep:[
+  {h:"Where bias comes from", html:`<ul><li><b>Historical bias:</b> the data reflects past unfair decisions.</li><li><b>Representation:</b> some groups are rare in the training data.</li><li><b>Label bias:</b> human labels encode prejudice.</li><li><b>Proxies:</b> a postcode can stand in for ethnicity.</li><li><b>Feedback loops:</b> deployment changes the data you later train on.</li><li>For LLMs: stereotypes in generated text, and weaker performance in some languages and dialects.</li></ul>`},
+  {h:"Explainability tools", html:`<dl class="terms"><dt>SHAP</dt><dd>Splits a prediction into contributions from each feature.</dd><dt>Permutation importance</dt><dd>How much the score drops when a feature is shuffled.</dd><dt>Partial dependence</dt><dd>How predictions change as one feature varies.</dd><dt>Counterfactuals</dt><dd>The smallest change that would flip the decision.</dd><dt>Caution</dt><dd>Attention weights and an LLM’s written reasoning are not reliable explanations.</dd></dl>`},
+  {h:"Documentation that matters", html:`<p><b>Model cards</b> (intended use, out-of-scope uses, evaluation by group, limitations), <b>datasheets</b> for datasets (origin, consent, known gaps), system cards for LLM applications, and impact assessments before launching high-stakes uses.</p>`}
+ ]},
 /* ---------------- Stage 6: AI security ---------------- */
 {id:"injection", s:6, title:"Prompt injection, jailbreaks and indirect attacks", widget:"injection",
  hook:"Any text the model reads can try to give it orders. Assume some of it will.",
@@ -1024,6 +1458,127 @@ class AgentGuard:
      ["What is a circuit breaker in an AI system?","An automatic stop that trips when a threshold is crossed (error rate, cost, loop detection). It stops calling the failing model or tool, or halts the agent, and switches to a fallback such as a cached answer, a smaller model or a human until it’s reset. It prevents cascading failures and runaway bills."],
      ["Walk me through responding to a suspected prompt-injection data leak.","Contain: switch off the affected tool or feature with a flag and revoke and rotate any exposed credentials. Scope: search traces for the payload, canary or outbound domain to find affected sessions and tenants. Eradicate: remove the poisoned content and fix the policy gap. Recover gradually, notify people as legal and contractual duties require, hold a blameless postmortem, and add the attack to the red-team regression suite."]]},
 
+{id:"modelattacks", s:6, title:"Attacks on models: extraction, inference, inversion and evasion",
+ hook:"Attackers can copy a model’s skill, learn who was in its data, or fool it with tiny changes.",
+ body:`<p>Beyond prompt injection, the model itself can be attacked. <b>Model extraction</b> queries an API many times and trains a copy on the answers. <b>Membership inference</b> works out whether a specific record was in the training data, which is a privacy breach in itself. <b>Model inversion</b> reconstructs sensitive attributes or examples from outputs. <b>Adversarial examples</b> (evasion) are small, crafted input changes that flip a prediction, such as a modified image, malware sample or spam message. <b>Poisoning and backdoors</b> corrupt the model during training.</p>`,
+ code:{lang:"python", src:String.raw`import torch
+import torch.nn.functional as F
+
+def fgsm(model, x, y, eps=0.01):
+    """Fast Gradient Sign Method: the classic adversarial example."""
+    x = x.clone().requires_grad_(True)
+    loss = F.cross_entropy(model(x), y)
+    loss.backward()
+    x_adv = x + eps * x.grad.sign()      # nudge every input value slightly uphill on the loss
+    return x_adv.clamp(0, 1).detach()
+
+# used defensively: report accuracy on fgsm(...) inputs as a robustness metric,
+# and mix such examples into training (adversarial training)`},
+ qa:[["How do you defend an API against model extraction?","Authentication, rate limits and quotas, monitoring for unusual query patterns such as high volume or systematic coverage of the input space, returning labels or rounded scores instead of full probabilities, terms of service, and output watermarking. If the outputs are valuable it can’t be fully prevented, only made slow and expensive."],
+     ["What is membership inference and why does it matter?","Testing whether a record was in the training set, often by exploiting the fact that models are more confident on examples they trained on. It can reveal sensitive facts, such as that someone was in a hospital’s dataset. Reduce overfitting, regularize, limit output detail and use differential privacy for sensitive data."]],
+ deep:[
+  {h:"Attack taxonomy", html:`<div class="tblwrap"><table class="tbl"><tr><th>Attack</th><th>Goal</th><th>Needs</th><th>Main defences</th></tr><tr><td>Extraction</td><td>Copy the model</td><td>Query access</td><td>Rate limits, output limits, monitoring</td></tr><tr><td>Membership inference</td><td>Learn who was in the data</td><td>Outputs with confidence</td><td>Regularization, differential privacy</td></tr><tr><td>Inversion</td><td>Reconstruct private data</td><td>Outputs or weights</td><td>Limit outputs, differential privacy</td></tr><tr><td>Evasion</td><td>Cause a wrong prediction</td><td>Control of inputs</td><td>Adversarial training, input checks, ensembles</td></tr><tr><td>Poisoning and backdoors</td><td>Corrupt training</td><td>Access to training data</td><td>Provenance, data filtering, trigger tests</td></tr><tr><td>Training-data extraction</td><td>Make an LLM repeat memorized text</td><td>Prompt access</td><td>Deduplication, scrubbing, output filters</td></tr></table></div>`},
+  {h:"White-box and black-box", html:`<p>White-box attackers know the weights and can compute gradients directly; black-box attackers only see outputs. Black-box is not safe by default: adversarial examples often <b>transfer</b> from a substitute model the attacker trained themselves.</p>`},
+  {h:"Differential privacy in one paragraph", html:`<p>DP-SGD clips each example’s gradient and adds calibrated noise during training, so no single record can change the model much. The privacy budget ε quantifies the guarantee; smaller is more private but costs accuracy. It’s the strongest defence against membership inference and memorization.</p>`}
+ ]},
+
+{id:"dow", s:6, title:"Unbounded consumption and denial of wallet",
+ hook:"Every token costs money: an attacker who can’t steal data may still drain your budget.",
+ body:`<p>LLM requests are expensive, so attackers or bugs can cause huge bills or outages: request floods, enormous inputs, prompts that trigger very long outputs, agents forced into loops, recursive tool calls, or free tiers abused with many accounts. OWASP calls this <b>unbounded consumption</b>. Defences include authentication, per-user and per-tenant rate limits and <b>token budgets</b>, input and output caps, agent step limits, caps on autoscaling, abuse detection and cheaper handling of anonymous traffic.</p>`,
+ code:{lang:"python", src:String.raw`import time
+
+class TokenBudget:
+    """Per-user token bucket: refills steadily, blocks bursts that exceed it."""
+    def __init__(self, capacity=200_000, refill_per_sec=50):
+        self.capacity, self.refill = capacity, refill_per_sec
+        self.level, self.updated = capacity, time.monotonic()
+
+    def allow(self, estimated_tokens: int) -> bool:
+        now = time.monotonic()
+        self.level = min(self.capacity, self.level + (now - self.updated) * self.refill)
+        self.updated = now
+        if estimated_tokens > self.level:
+            return False                    # reject or queue: budget exhausted
+        self.level -= estimated_tokens
+        return True`},
+ qa:[["How would you protect a public LLM endpoint from cost abuse?","Require accounts, add CAPTCHA or similar friction for anonymous use, rate-limit requests and tokens per user, IP and tenant, cap input size and max_tokens, set daily budgets with alerts, use a cheaper model for the free tier, cache repeated questions, detect spend anomalies and set hard spending caps with the provider."],
+     ["Should you rate-limit by requests or by tokens?","Both. Request limits stop floods; token limits track real cost, since one request can cost a hundred times another. Estimate input tokens before calling and reconcile with actual usage afterwards."]],
+ deep:[
+  {h:"Abuse patterns", html:`<div class="tblwrap"><table class="tbl"><tr><th>Pattern</th><th>Control</th></tr><tr><td>Request floods</td><td>Edge rate limits, WAF, authentication</td></tr><tr><td>Huge prompts</td><td>Input size caps before tokenizing</td></tr><tr><td>“Write 50,000 words”</td><td>max_tokens per route</td></tr><tr><td>Agent loops</td><td>Step, tool-call and token budgets per run</td></tr><tr><td>Free-tier farming</td><td>Account verification, device and payment signals</td></tr><tr><td>Expensive tool calls</td><td>Per-tool quotas and cost estimates</td></tr></table></div>`},
+  {h:"Layered limits", html:`<p>Apply limits at every layer: the network edge (IP), the account, the feature, the single request (input cap, max_tokens, timeout), the agent run (steps and tools), and the whole organization (provider spend caps). Return HTTP 429 with a Retry-After header so well-behaved clients back off.</p>`},
+  {h:"Watching the bill", html:`<p>Track cost per user and per successful task, list the top spenders daily, alert on deviations from baseline, and review the cost impact of every prompt and model change before shipping it.</p>`}
+ ]},
+
+{id:"owasp", s:6, title:"Threat frameworks: OWASP, MITRE ATLAS and NIST",
+ hook:"Speak the shared language of AI risk, and use the lists as a checklist, not a ceiling.",
+ body:`<p>Interviewers expect you to know the main frameworks. The <b>OWASP Top 10 for LLM Applications</b> (2025 edition) lists the most critical LLM risks, from prompt injection to unbounded consumption. OWASP also publishes guidance on <b>agentic AI threats</b> such as memory poisoning, tool misuse and privilege compromise. <b>MITRE ATLAS</b> catalogues real adversary tactics and techniques against AI systems, in the style of ATT&amp;CK. The <b>NIST AI Risk Management Framework</b> organizes risk work into Govern, Map, Measure and Manage.</p>`,
+ note:`<b>Use them in an interview:</b> when asked to secure a system, walk the OWASP list against your design (“for excessive agency, the refund tool is capped at $50 and needs approval above that”). It shows structure without sounding like you memorized a list. These frameworks are updated regularly, so check for the latest editions.`,
+ qa:[["Name five items from the OWASP Top 10 for LLM Applications with a mitigation for each.","Prompt injection: least privilege and approval gates. Sensitive information disclosure: access filtering and output scanning. Supply chain: provenance, pinning and scanning. Improper output handling: treat output as untrusted and encode or validate it. Excessive agency: minimal tools, scopes and human approval. Unbounded consumption: rate limits and token budgets."],
+     ["What is ‘improper output handling’?","Passing model output straight into another system (HTML, SQL, a shell, eval, file paths) without validation, which enables cross-site scripting, injection or remote code execution. Treat model output like user input: encode it, use parameterized queries, validate it and sandbox anything executable."]],
+ deep:[
+  {h:"OWASP Top 10 for LLM Applications (2025)", html:`<div class="tblwrap"><table class="tbl"><tr><th>ID</th><th>Risk</th></tr><tr><td>LLM01</td><td>Prompt injection</td></tr><tr><td>LLM02</td><td>Sensitive information disclosure</td></tr><tr><td>LLM03</td><td>Supply chain</td></tr><tr><td>LLM04</td><td>Data and model poisoning</td></tr><tr><td>LLM05</td><td>Improper output handling</td></tr><tr><td>LLM06</td><td>Excessive agency</td></tr><tr><td>LLM07</td><td>System prompt leakage</td></tr><tr><td>LLM08</td><td>Vector and embedding weaknesses</td></tr><tr><td>LLM09</td><td>Misinformation</td></tr><tr><td>LLM10</td><td>Unbounded consumption</td></tr></table></div>`},
+  {h:"Agentic threats to know", html:`<dl class="terms"><dt>Memory poisoning</dt><dd>Corrupting what an agent remembers so it misbehaves later.</dd><dt>Tool misuse</dt><dd>Tricking an agent into using legitimate tools harmfully.</dd><dt>Privilege compromise</dt><dd>An agent’s permissions are exploited beyond the user’s own rights.</dd><dt>Resource overload</dt><dd>Exhausting compute, budget or rate limits.</dd><dt>Cascading failures</dt><dd>One agent’s error or hallucination spreading through a multi-agent system.</dd><dt>Identity spoofing</dt><dd>Impersonating a user or another agent.</dd><dt>Overwhelming human review</dt><dd>Flooding approvers until they rubber-stamp actions.</dd></dl>`},
+  {h:"MITRE ATLAS and NIST AI RMF", html:`<p><b>ATLAS</b> maps tactics such as reconnaissance, gaining model access, evasion and exfiltration, with real case studies; use it to plan red-team exercises. <b>NIST AI RMF</b>’s four functions (Govern, Map, Measure, Manage), plus its Generative AI Profile, give a structure for an organization’s whole AI risk programme.</p>`}
+ ]},
+
+{id:"aicode", s:6, title:"Securing AI-generated code",
+ hook:"Treat AI-written code like a fast junior’s pull request: review it, scan it, test it.",
+ body:`<p>Coding assistants and agents now write a large share of code. The risks: insecure patterns (SQL injection, missing authorization checks, weak crypto, hardcoded secrets), <b>hallucinated packages</b> that attackers register in advance (“slopsquatting”), outdated APIs, licence problems, and coding agents with repository and shell access that can be prompt-injected through issues, READMEs or dependencies. The defences are the usual secure development controls, applied consistently: review, SAST, SCA and secret scanning in the IDE and CI, dependency allowlists, tests, and sandboxed agents with least privilege.</p>`,
+ code:{lang:"python", src:String.raw`# AI suggestion (vulnerable): user input concatenated into SQL
+def find_user(conn, email):
+    return conn.execute(f"SELECT * FROM users WHERE email = '{email}'").fetchone()
+
+# fixed: parameterized query and explicit columns
+def find_user(conn, email: str):
+    return conn.execute(
+        "SELECT id, email, name FROM users WHERE email = ?", (email,)
+    ).fetchone()`},
+ qa:[["What is slopsquatting?","Attackers publish malicious packages under names that LLMs commonly invent. A developer or agent installs the suggested package and runs the attacker’s code. Defend by checking packages exist and are reputable before installing, using lockfiles, internal registries or allowlists, and SCA scanning."],
+     ["How do you build security into an AI-assisted development workflow?","Give the assistant security guidance and context, scan code in the IDE as it’s generated, make SAST, SCA, secret and infrastructure-as-code scans CI gates, require human review for AI-written changes, keep tests mandatory, run coding agents in sandboxes without production credentials, and track which changes were AI-generated."]],
+ deep:[
+  {h:"Weaknesses that show up in generated code", html:`<div class="tblwrap"><table class="tbl"><tr><th>Weakness</th><th>Typical example</th></tr><tr><td>Injection</td><td>String-built SQL, shell commands with user input</td></tr><tr><td>Broken access control</td><td>An endpoint that never checks who owns the record</td></tr><tr><td>Path traversal</td><td>Joining user input into a file path</td></tr><tr><td>SSRF</td><td>Fetching any URL the user provides</td></tr><tr><td>Insecure deserialization</td><td>Unpickling untrusted data</td></tr><tr><td>Weak crypto or randomness</td><td>MD5 for passwords, random instead of secrets</td></tr><tr><td>Secrets</td><td>API keys pasted into code or config</td></tr></table></div>`},
+  {h:"Threat model for coding agents", html:`<ul><li>Repository content is untrusted: issues, PR comments, docs and dependency code can carry injected instructions.</li><li>Shell access means any injection can become code execution.</li><li>Controls: a sandbox, no production secrets, restricted network, approval before pushing, merging or deploying, and full logs.</li></ul>`},
+  {h:"The scanning toolbox", html:`<dl class="terms"><dt>SAST</dt><dd>Static analysis of your source code for vulnerable patterns and data flows.</dd><dt>SCA</dt><dd>Known vulnerabilities and licences in dependencies.</dd><dt>Secret scanning</dt><dd>Keys and tokens in code and history.</dd><dt>IaC scanning</dt><dd>Misconfigurations in Terraform, Kubernetes and similar files.</dd><dt>DAST</dt><dd>Testing the running application from outside.</dd></dl><p>Shift left: run them in the IDE as code is written, and keep AI-suggested fixes subject to the same review.</p>`}
+ ]},
+
+{id:"ai4sec", s:6, title:"AI for security: triage, remediation and SOC", latest:true,
+ hook:"Let AI do the reading and drafting; keep humans and evidence in charge of the verdict.",
+ body:`<p>AI is also a tool for defenders. In <b>application security</b>, LLMs triage scanner findings (is this SAST result real and reachable?), explain vulnerabilities to developers in context, and propose fixes as pull requests. In <b>security operations</b>, they summarize alerts, correlate logs, draft incident reports and turn questions into log queries. What makes it work: grounding in real evidence (code, data flows, logs), measured precision on the decisions you automate, human approval for fixes and actions, and protection against injection hidden in the very code and logs being analysed.</p>`,
+ code:{lang:"python", src:String.raw`def triage_finding(finding) -> dict:
+    ctx = {
+        "rule": finding.rule_id,                   # e.g. SQL injection
+        "source_to_sink": finding.data_flow,       # the path the scanner found
+        "code": read_snippets(finding.files, around=finding.lines),
+        "framework_notes": known_sanitizers(finding.language),
+    }
+    verdict = llm_json(TRIAGE_PROMPT, ctx, schema={
+        "label": ["true_positive", "false_positive", "needs_review"],
+        "confidence": "number 0-1",
+        "evidence": "list of file:line references",
+        "fix_summary": "string",
+    })
+    if verdict["label"] == "false_positive" and verdict["confidence"] < 0.9:
+        verdict["label"] = "needs_review"          # never auto-dismiss on weak evidence
+    return verdict`},
+ qa:[["How would you evaluate an AI that triages SAST findings?","Build a set of findings labelled by security experts, then measure precision and recall of the ‘false positive’ decision separately, because dismissing a real vulnerability is the costly error. Check confidence calibration, break results down by language and rule, track developer acceptance of suggested fixes, and rerun the suite on every model or prompt change."],
+     ["What risks does AI-generated remediation introduce?","A fix may be incomplete, break functionality or introduce a new vulnerability, and injected comments in the code can steer it. Run the tests and rescan the patched code, keep diffs small and focused, require human review, and track how often fixes are accepted, reverted or reopened."]],
+ deep:[
+  {h:"Where AI helps in AppSec", html:`<div class="tblwrap"><table class="tbl"><tr><th>Task</th><th>What the AI does</th><th>Human role</th></tr><tr><td>Triage</td><td>Judges exploitability from code and data flow</td><td>Reviews dismissals below a confidence bar</td></tr><tr><td>Explanation</td><td>Explains the issue in the developer’s own code</td><td>Spot checks</td></tr><tr><td>Remediation</td><td>Drafts a fix and tests</td><td>Reviews and merges</td></tr><tr><td>Prioritization</td><td>Adds reachability and business context</td><td>Sets policy</td></tr><tr><td>Security review</td><td>Flags risky changes in pull requests</td><td>Makes the decision</td></tr></table></div>`},
+  {h:"SOC use cases", html:`<ul><li>Alert summarization and enrichment (who, what, which asset, what happened before).</li><li>Turning questions into queries for the SIEM (for example KQL or SPL).</li><li>Drafting incident timelines and reports.</li><li>Phishing email analysis.</li></ul><p>Keep these assistants read-only by default and require approval for containment actions such as isolating a host or disabling an account.</p>`},
+  {h:"Design principles", html:`<ul><li>Every verdict links to evidence (file and line, log entries).</li><li>Conservative defaults: abstain to “needs review” when unsure.</li><li>Audit logs of every AI decision and the model and prompt version.</li><li>The data being analysed is untrusted: code comments and log lines can contain attacker-written instructions.</li><li>Measure precision and recall continuously, per rule and language.</li></ul>`}
+ ]},
+
+{id:"compliance", s:6, title:"AI regulation and compliance",
+ hook:"Know the rules by risk level, keep the paperwork, and prove your controls work.",
+ body:`<p>AI is now regulated. The <b>EU AI Act</b> sorts systems by risk: some practices are prohibited (such as social scoring), <b>high-risk</b> systems (hiring, credit, education, critical infrastructure) face strict requirements on data, documentation, human oversight and accuracy, some systems carry <b>transparency</b> duties (telling people they’re talking to AI, labelling deepfakes), and general-purpose model providers have their own obligations. <b>GDPR</b> still governs personal data. <b>ISO/IEC 42001</b> is a certifiable AI management system standard, and the NIST AI RMF is voluntary guidance.</p>`,
+ note:`<b>Timing:</b> the EU AI Act entered into force in 2024 and its obligations phase in over several years, with changes to the timeline under discussion. Check the current dates before quoting them. This lesson is an engineering overview, not legal advice.`,
+ qa:[["What are the EU AI Act’s risk categories?","Unacceptable risk (prohibited practices), high risk (listed uses such as employment, credit, education and law enforcement, plus safety components of regulated products) with requirements for risk management, data governance, documentation, logging, human oversight and accuracy, limited risk with transparency duties (chatbots, deepfakes), and minimal risk with no specific duties. General-purpose AI models have separate obligations."],
+     ["How does GDPR affect an LLM application?","You need a lawful basis for processing personal data, data minimization (don’t send unnecessary PII to models), purpose limitation, agreements with vendors and rules for international transfers, the ability to honour access and erasure requests (including logs, memory and fine-tuning data), and limits on purely automated decisions with significant effects on people."]],
+ deep:[
+  {h:"The EU AI Act at a glance", html:`<div class="tblwrap"><table class="tbl"><tr><th>Category</th><th>Examples</th><th>Obligations</th></tr><tr><td>Prohibited</td><td>Social scoring, manipulative techniques, some biometric uses</td><td>Not allowed</td></tr><tr><td>High risk</td><td>CV screening, credit scoring, exam grading</td><td>Risk management, data governance, technical docs, logs, human oversight, accuracy and robustness, registration</td></tr><tr><td>Transparency</td><td>Chatbots, AI-generated media</td><td>Disclose AI interaction, label synthetic content</td></tr><tr><td>Minimal</td><td>Spam filters, most internal tools</td><td>None specific; voluntary codes</td></tr></table></div>`},
+  {h:"What engineering teams actually do", html:`<ul><li>Keep an inventory of AI systems and classify each by risk.</li><li>Write technical documentation and model cards.</li><li>Log decisions for traceability.</li><li>Design human oversight into high-stakes flows.</li><li>Govern training and evaluation data, and test for bias.</li><li>Report serious incidents, and publish transparency notices.</li></ul>`},
+  {h:"Standards and frameworks", html:`<dl class="terms"><dt>ISO/IEC 42001</dt><dd>AI management system standard; organizations can be certified.</dd><dt>ISO/IEC 23894</dt><dd>Guidance on AI risk management.</dd><dt>NIST AI RMF</dt><dd>Voluntary framework, with a Generative AI Profile.</dd><dt>SOC 2 and ISO 27001</dt><dd>General security assurance you’ll ask AI vendors for.</dd></dl>`}
+ ]},
 /* ---------------- Stage 7 ---------------- */
 {id:"projects", s:7, title:"Ship 3–4 evaluated projects",
  hook:"Real data, real constraints, real numbers.",
@@ -1068,7 +1623,351 @@ FROM (
 ) ranked
 WHERE rn <= 3;`},
  qa:[["The model ignores one instruction in a long system prompt. What do you try?","Check nothing contradicts it, make it specific and add an example, move it closer to the end or near the user message, cut prompt clutter, and confirm the fix on an eval set rather than a single example."],
-     ["Retrieval returns the right document but the wrong section. Why?","Chunks may be too large or badly split, the section heading may be missing from the chunk text, or repeated boilerplate dominates the embeddings. Add titles and headings to chunks, tune chunk size and add a reranker."]]}
+     ["Retrieval returns the right document but the wrong section. Why?","Chunks may be too large or badly split, the section heading may be missing from the chunk text, or repeated boilerplate dominates the embeddings. Add titles and headings to chunks, tune chunk size and add a reranker."]]},
+{id:"behavioural", s:7, title:"Behavioural interviews and STAR stories",
+ hook:"Situation, Task, Action, Result: short setup, detailed action, measurable result.",
+ body:`<p>Behavioural rounds test how you work: ownership, collaboration, handling failure, disagreement, ambiguity and learning. Answer with <b>STAR</b>: <b>Situation</b> (one or two sentences of context), <b>Task</b> (what you were responsible for), <b>Action</b> (what <i>you</i> did, specifically, which should be most of the answer) and <b>Result</b> (numbers, outcome and what you learned). Prepare six to eight stories you can adapt to many questions.</p>`,
+ note:`<b>Example STAR answer</b><br><b>Situation:</b> our support RAG assistant answered 38% of billing questions wrongly.<br><b>Task:</b> I owned retrieval quality.<br><b>Action:</b> I built a 150-question golden set from real tickets, traced failures and found tables split mid-row, wrote a table-aware parser, added keyword search for invoice codes, and made the eval a CI gate.<br><b>Result:</b> accuracy rose from 62% to 81% in three weeks and escalations fell by 30%. I learned to measure before tuning prompts.`,
+ qa:[["Tell me about a time you failed.","Pick a real, moderate failure you owned, explain how you recovered, and name the specific change in how you work now. Avoid blaming others or disguised boasts such as ‘I work too hard’."],
+     ["Tell me about a disagreement with a teammate.","Show that you tried to understand their view, used data or a small experiment to decide, kept the relationship good, and say what was decided and what happened. Focus on the outcome and on respect."]],
+ deep:[
+  {h:"Build a story bank", html:`<div class="tblwrap"><table class="tbl"><tr><th>Theme</th><th>Prompts it answers</th></tr><tr><td>Ownership</td><td>Went beyond your role; fixed something nobody owned</td></tr><tr><td>Failure</td><td>A mistake, a missed deadline, a model that failed in production</td></tr><tr><td>Conflict</td><td>Disagreeing with a peer, a manager or a customer</td></tr><tr><td>Ambiguity</td><td>Starting with unclear requirements</td></tr><tr><td>Influence</td><td>Convincing people without authority (for example to invest in evals)</td></tr><tr><td>Learning fast</td><td>Picking up a new stack or domain quickly</td></tr><tr><td>Trade-off</td><td>Choosing speed versus quality, cost versus accuracy</td></tr><tr><td>Responsibility</td><td>Raising a security, privacy or fairness concern</td></tr></table></div>`},
+  {h:"Delivery tips", html:`<ul><li>About two minutes per story; let them ask follow-ups.</li><li>Say “I”, not “we”, for your own actions.</li><li>Use numbers wherever you honestly can.</li><li>Ask a clarifying question if the prompt is vague.</li><li>End with what you learned.</li><li>Prepare two or three thoughtful questions for each interviewer.</li></ul>`},
+  {h:"AI-role specific questions", html:`<ul><li>“Tell me about a time a model or prompt behaved badly in production.”</li><li>“How did you handle hallucinations users complained about?”</li><li>“How did you decide between building and buying an AI capability?”</li><li>“Describe a security or responsible-AI concern you raised.”</li></ul>`}
+ ]},
+
+{id:"resume", s:7, title:"Resume and portfolio for AI roles",
+ hook:"Lead with shipped systems and numbers, not a list of buzzwords.",
+ body:`<p>Recruiters skim in seconds. Start with a short summary aimed at the role, then write experience and projects as <b>impact bullets</b>: action, what you built, measurable result, key stack. Link a GitHub profile with three or four polished, evaluated projects and clear READMEs, and a live demo where possible (like this site on GitHub Pages). Keep it to one page early in your career and two at most. Tailor keywords to the job description honestly.</p>`,
+ note:`<b>Weak:</b> “Worked on a RAG chatbot using LangChain and Pinecone.”<br><b>Strong:</b> “Built a citation-backed RAG assistant over 12k support articles (hybrid search and a reranker), raising answer accuracy from 62% to 81% on a 150-question eval and cutting cost per query 4× with model routing.”`,
+ qa:[["How should you list AI projects on a resume?","Name, a one-line problem statement, your role, the architecture in a few keywords, results as metrics, and links to the repo and demo. Prioritize deployed, evaluated, end-to-end work, and leave out tutorial clones."],
+     ["Your background is security or backend. How do you position yourself for an AI engineering role?","Present it as an advantage: highlight AI projects that use it (guardrails, red-team suites, secure agent design, AI triage of scanner findings), list transferable production skills such as reliability, observability and threat modelling, and target roles where the overlap matters, such as AI security engineer or AppSec with AI."]],
+ deep:[
+  {h:"A structure that works", html:`<ol><li>Header: name, location, email, GitHub, LinkedIn, demo link.</li><li>Summary: two lines aimed at the role.</li><li>Skills grouped: languages, ML and LLM, infrastructure, security.</li><li>Experience: impact bullets, newest first.</li><li>Projects: three or four, each with a metric.</li><li>Education and relevant certifications.</li></ol>`},
+  {h:"Make your GitHub hireable", html:`<ul><li>Pin your best repositories.</li><li>README template: problem, demo GIF or link, architecture diagram, eval results, trade-offs, how to run.</li><li>Tests, a licence, clean commit messages.</li><li>No secrets anywhere in the history.</li></ul>`},
+  {h:"Getting interviews", html:`<p>Referrals convert far better than cold applications. Keep LinkedIn consistent with your resume, write short posts about what you built and learned, and contribute to open-source projects you actually use.</p>`}
+ ]},
+
+{id:"negotiation", s:7, title:"Offers and salary negotiation",
+ hook:"Research the range, let them name a number, negotiate the whole package, and get it in writing.",
+ body:`<p>Negotiation is expected, and polite negotiation rarely costs an offer. Research market ranges (levels.fyi, Glassdoor, peers, recruiters), know your walk-away number and your alternatives, try not to name a number first (or give a researched range anchored high), negotiate <b>total compensation</b> (base, bonus, equity, sign-on bonus, level, remote work, learning budget) and get every detail in writing.</p>`,
+ note:`<b>A simple script:</b> “Thank you, I’m really excited about this role. Based on my research for this level and the scope we discussed, I was expecting something closer to X. Is there flexibility on the base, or a sign-on bonus to close the gap?”`,
+ qa:[["What do you say when asked for salary expectations early?","Deflect politely: you’d like to understand the scope and level first and you’re confident you can agree on something fair. If pressed, give a researched range whose bottom is a number you’d be happy to accept."],
+     ["How do you compare two offers?","Total compensation over four years (vesting, refreshers, how reliable the bonus is), level and growth, team and manager, how much real AI work you’ll do, stability, location and remote policy, and benefits. Use a competing offer respectfully and honestly to negotiate."]],
+ deep:[
+  {h:"What a package contains", html:`<dl class="terms"><dt>Base salary</dt><dd>Guaranteed pay; the hardest for companies to move later.</dd><dt>Bonus</dt><dd>Target percentage; ask how often it actually pays out.</dd><dt>Equity</dt><dd>Stock or options, the vesting schedule and refresh grants.</dd><dt>Sign-on bonus</dt><dd>One-off; often the easiest lever.</dd><dt>Level or title</dt><dd>Sets your band for years; often worth more than base.</dd><dt>Other</dt><dd>Remote work, relocation, learning budget, start date, notice-period buyout.</dd></dl>`},
+  {h:"The process", html:`<ol><li>Thank them and ask for the offer in writing.</li><li>Ask for a few days to decide.</li><li>Clarify every component.</li><li>Counter once, with a reason.</li><li>Ask about other levers if base is fixed.</li><li>Decide by the deadline.</li></ol><p>Never invent a competing offer.</p>`},
+  {h:"Your leverage", html:`<p>Competing offers, scarce skills (AI security is in high demand), strong interview feedback and timing all help. Negotiating the level usually matters more than the base salary.</p>`}
+ ]},
+
+{id:"codinground", s:7, title:"Coding round patterns",
+ hook:"Clarify, give a simple solution, improve it, test it, and talk the whole time.",
+ body:`<p>Coding rounds for AI engineers mix classic data structures and algorithms with practical tasks: data wrangling in pandas, SQL, implementing ML pieces from scratch (softmax, k-means, cosine top-k) and LLM-app utilities (chunkers, retries with backoff, rate limiters, JSON parsing). Most problems map to a small set of patterns. The <b>Practice</b> section has drills with hints and full solutions.</p>`,
+ note:`<b>A five-step routine:</b> restate the problem, ask about sizes and edge cases, work a small example by hand, describe a brute-force approach with its complexity, then optimize, code and test with your example plus an edge case.`,
+ qa:[["What do you do in the first five minutes of a coding problem?","Restate the problem, ask about input sizes, constraints and edge cases, work through an example by hand, describe a brute-force approach and its complexity, and only then optimize and start coding."],
+     ["How do you find the top k most similar vectors efficiently?","Normalize the vectors, compute all dot products as one matrix-vector multiply, use argpartition to select the top k in linear time instead of sorting everything, then sort just those k. For millions of vectors, use an approximate nearest-neighbour index."]],
+ deep:[
+  {h:"Pattern cheat sheet", html:`<div class="tblwrap"><table class="tbl"><tr><th>Pattern</th><th>Signal in the problem</th><th>Example</th></tr><tr><td>Hash map</td><td>“Have I seen this?”, counting</td><td>Two sum, frequency counts</td></tr><tr><td>Two pointers</td><td>Sorted array, pairs</td><td>Pair with a target sum</td></tr><tr><td>Sliding window</td><td>Longest or shortest contiguous run</td><td>Longest substring without repeats</td></tr><tr><td>Heap</td><td>Top k, running median</td><td>Top k frequent words</td></tr><tr><td>Sorting and sweeping</td><td>Intervals, overlaps</td><td>Merge intervals</td></tr><tr><td>BFS / DFS</td><td>Grids, graphs, dependencies</td><td>Number of islands</td></tr><tr><td>Binary search</td><td>Sorted data, “smallest value that works”</td><td>Search in a rotated array</td></tr><tr><td>Dynamic programming</td><td>Optimal choices that build on smaller ones</td><td>Edit distance</td></tr></table></div>`},
+  {h:"Complexity to state out loud", html:`<p>O(1) lookup in a hash map; O(log n) binary search; O(n) one pass; O(n log n) sorting; O(n²) all pairs. Always give both time and space, and say which operation dominates.</p>`},
+  {h:"Practical AI coding tasks", html:`<ul><li>Implement softmax and cross-entropy that don’t overflow.</li><li>Cosine top-k search with NumPy.</li><li>K-means from scratch.</li><li>A token-overlap chunker.</li><li>Retry with exponential backoff and jitter.</li><li>A per-user token-bucket rate limiter.</li><li>Extract and validate JSON from an LLM reply.</li></ul>`}
+ ]}
+];
+
+const PRACTICE = [
+ {id:"two-sum", cat:"Python", level:"Easy", title:"Two sum",
+  prompt:`Given a list of integers and a target, return the indices of two numbers that add up to the target, or None. Example: <code>[2, 7, 11, 15]</code>, target 9 gives <code>(0, 1)</code>.`,
+  hints:["A brute force checks every pair: O(n²). Can you remember what you’ve seen?","For each number x, the partner you need is target − x. Store seen values in a dict."],
+  complexity:"O(n) time, O(n) space.", followup:"What if the list is sorted and you need O(1) extra space? (Two pointers.)",
+  sol:String.raw`def two_sum(nums: list[int], target: int) -> tuple[int, int] | None:
+    seen = {}                       # value -> index
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return seen[target - x], i
+        seen[x] = i
+    return None`},
+ {id:"topk-words", cat:"Python", level:"Medium", title:"Top k frequent words",
+  prompt:`Return the k most frequent words (case-insensitive). Break ties alphabetically. Example: <code>["rag","Agent","rag","eval","agent","rag"]</code>, k=2 gives <code>["rag","agent"]</code>.`,
+  hints:["Count with collections.Counter.","You don’t need to sort everything: a heap keeps only the best k."],
+  complexity:"O(n + m log k) where m is the number of distinct words.", followup:"How would you do this over a stream too large for memory? (Count-min sketch or sharded counts.)",
+  sol:String.raw`from collections import Counter
+import heapq
+
+def top_k_words(words: list[str], k: int) -> list[str]:
+    counts = Counter(w.lower() for w in words)
+    # highest count first, then alphabetical for ties
+    best = heapq.nsmallest(k, counts.items(), key=lambda p: (-p[1], p[0]))
+    return [w for w, _ in best]`},
+ {id:"longest-unique", cat:"Python", level:"Medium", title:"Longest substring without repeats",
+  prompt:`Return the length of the longest substring with no repeated characters. Example: <code>"abcabcbb"</code> gives 3 (<code>"abc"</code>).`,
+  hints:["Think of a window [start, i] that always contains unique characters.","Remember the last index of each character; when you see a repeat inside the window, jump start past it."],
+  complexity:"O(n) time, O(alphabet) space.", followup:"Return the substring itself, not just its length.",
+  sol:String.raw`def longest_unique(s: str) -> int:
+    last = {}                        # char -> last index seen
+    start = best = 0
+    for i, ch in enumerate(s):
+        if ch in last and last[ch] >= start:
+            start = last[ch] + 1     # move the window past the repeat
+        last[ch] = i
+        best = max(best, i - start + 1)
+    return best`},
+ {id:"merge-intervals", cat:"Python", level:"Medium", title:"Merge overlapping intervals",
+  prompt:`Merge overlapping intervals. Example: <code>[[1,3],[2,6],[8,10],[9,12]]</code> gives <code>[[1,6],[8,12]]</code>. Useful for merging overlapping text spans or highlighted chunks.`,
+  hints:["Sort by start.","Walk through; if the next start is within the last merged interval, extend its end."],
+  complexity:"O(n log n) time for the sort.", followup:"Insert one new interval into an already merged, sorted list in O(n).",
+  sol:String.raw`def merge(intervals: list[list[int]]) -> list[list[int]]:
+    out = []
+    for s, e in sorted(intervals):
+        if out and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out`},
+ {id:"islands", cat:"Python", level:"Medium", title:"Number of islands",
+  prompt:`Given a grid of "1" (land) and "0" (water), count islands connected horizontally or vertically.`,
+  hints:["Every unvisited land cell starts a new island.","From it, BFS or DFS to mark the whole island as visited."],
+  complexity:"O(rows × cols) time and space.", followup:"Return the size of the largest island.",
+  sol:String.raw`from collections import deque
+
+def count_islands(grid: list[list[str]]) -> int:
+    rows = len(grid)
+    cols = len(grid[0]) if grid else 0
+    seen, islands = set(), 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "1" and (r, c) not in seen:
+                islands += 1
+                q = deque([(r, c)])
+                seen.add((r, c))
+                while q:
+                    y, x = q.popleft()
+                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        ny, nx = y + dy, x + dx
+                        if (0 <= ny < rows and 0 <= nx < cols
+                                and grid[ny][nx] == "1" and (ny, nx) not in seen):
+                            seen.add((ny, nx))
+                            q.append((ny, nx))
+    return islands`},
+ {id:"lru", cat:"Python", level:"Medium", title:"LRU cache",
+  prompt:`Implement a cache with <code>get(key)</code> and <code>put(key, value)</code> that evicts the least recently used item when it exceeds capacity. Both operations should be O(1). This is the core of many LLM response caches.`,
+  hints:["You need fast lookup and fast reordering.","collections.OrderedDict has move_to_end and popitem(last=False)."],
+  complexity:"O(1) per operation.", followup:"Add a time-to-live per entry.",
+  sol:String.raw`from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.capacity, self.data = capacity, OrderedDict()
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)           # mark as most recently used
+        return self.data[key]
+
+    def put(self, key, value) -> None:
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.capacity:
+            self.data.popitem(last=False)    # evict the least recently used`},
+ {id:"sql-dau", cat:"SQL", level:"Medium", title:"Daily active users with a 7-day average",
+  prompt:`Table <code>events(user_id, event_time)</code>. Return each day, its number of distinct active users, and the 7-day rolling average of that number.`,
+  hints:["First aggregate to one row per day in a CTE.","Then use AVG(...) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)."],
+  complexity:"One scan plus a window over days.", followup:"Days with no events are missing. Join to a generated calendar so they count as zero.",
+  sol:String.raw`WITH daily AS (
+  SELECT CAST(event_time AS DATE) AS day,
+         COUNT(DISTINCT user_id)  AS dau
+  FROM events
+  GROUP BY CAST(event_time AS DATE)
+)
+SELECT day, dau,
+       AVG(dau) OVER (ORDER BY day
+                      ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS dau_7d_avg
+FROM daily
+ORDER BY day;`},
+ {id:"sql-funnel", cat:"SQL", level:"Medium", title:"Signup to purchase within 7 days",
+  prompt:`Tables <code>signups(user_id, signup_time)</code> and <code>orders(order_id, user_id, order_time)</code>. What share of users placed an order within 7 days of signing up?`,
+  hints:["LEFT JOIN orders to signups, with the time window inside the ON clause.","Aggregate per user first so users with several orders count once."],
+  complexity:"A join plus a group-by.", followup:"Break the conversion rate down by signup week.",
+  sol:String.raw`SELECT COUNT(*)                                        AS signups,
+       COUNT(first_order)                              AS converted_7d,
+       ROUND(100.0 * COUNT(first_order) / COUNT(*), 1) AS conversion_pct
+FROM (
+  SELECT s.user_id, MIN(o.order_time) AS first_order
+  FROM signups s
+  LEFT JOIN orders o
+    ON o.user_id = s.user_id
+   AND o.order_time >= s.signup_time
+   AND o.order_time <  s.signup_time + INTERVAL '7 days'
+  GROUP BY s.user_id
+) t;`},
+ {id:"sql-dupes", cat:"SQL", level:"Easy", title:"Find duplicate accounts",
+  prompt:`Table <code>users(id, email, created_at)</code>. List emails used by more than one account (case-insensitive), then list every account except the oldest one per email.`,
+  hints:["GROUP BY LOWER(email) HAVING COUNT(*) > 1.","ROW_NUMBER() OVER (PARTITION BY ... ORDER BY created_at) numbers accounts per email."],
+  complexity:"One group-by; one window function.", followup:"How would you merge the duplicates safely in production?",
+  sol:String.raw`-- emails used by more than one account
+SELECT LOWER(email) AS email, COUNT(*) AS accounts
+FROM users
+GROUP BY LOWER(email)
+HAVING COUNT(*) > 1
+ORDER BY accounts DESC;
+
+-- every account except the oldest per email
+SELECT id, email
+FROM (
+  SELECT id, email,
+         ROW_NUMBER() OVER (PARTITION BY LOWER(email) ORDER BY created_at) AS rn
+  FROM users
+) t
+WHERE rn > 1;`},
+ {id:"pd-weekly", cat:"Pandas", level:"Medium", title:"Weekly ticket report",
+  prompt:`A CSV of tickets has <code>ticket_id, category, created_at, resolved_at</code>. Produce, per week and category, the ticket count and the median resolution time in hours, then a wide table with one column per category.`,
+  hints:["Parse dates on load, compute hours with .dt.total_seconds().","groupby with named aggregations, then pivot."],
+  complexity:"Linear in rows.", followup:"Unresolved tickets have an empty resolved_at. How should they affect the median?",
+  sol:String.raw`import pandas as pd
+
+df = pd.read_csv("tickets.csv", parse_dates=["created_at", "resolved_at"])
+df["hours"] = (df.resolved_at - df.created_at).dt.total_seconds() / 3600
+df["week"] = df.created_at.dt.to_period("W").dt.start_time
+
+summary = (df.groupby(["week", "category"])
+             .agg(tickets=("ticket_id", "count"),
+                  median_hours=("hours", "median"))
+             .reset_index())
+wide = summary.pivot(index="week", columns="category", values="median_hours")`},
+ {id:"pd-anti", cat:"Pandas", level:"Easy", title:"Customers with no orders",
+  prompt:`DataFrames <code>customers(customer_id, name)</code> and <code>orders(order_id, customer_id)</code>. Return the customers who never ordered.`,
+  hints:["This is an anti-join.","merge(..., how=\"left\", indicator=True) and keep left_only, or use ~isin."],
+  complexity:"Linear with hashing.", followup:"Which approach is clearer, and which handles multi-column keys?",
+  sol:String.raw`merged = customers.merge(orders[["customer_id"]].drop_duplicates(),
+                         on="customer_id", how="left", indicator=True)
+no_orders = merged[merged["_merge"] == "left_only"].drop(columns="_merge")
+
+# shorter alternative for a single key
+no_orders = customers[~customers.customer_id.isin(orders.customer_id)]`},
+ {id:"softmax", cat:"ML from scratch", level:"Easy", title:"Stable softmax and cross-entropy",
+  prompt:`Implement softmax over the last axis and the mean cross-entropy loss for integer labels, without overflowing on large logits such as 1000.`,
+  hints:["Subtracting the max from every logit doesn’t change softmax but prevents overflow.","Use log-softmax directly for the loss instead of log(softmax(x))."],
+  complexity:"O(n × classes).", followup:"Add label smoothing.",
+  sol:String.raw`import numpy as np
+
+def softmax(z: np.ndarray) -> np.ndarray:
+    z = z - z.max(axis=-1, keepdims=True)      # stability: avoids overflow in exp
+    e = np.exp(z)
+    return e / e.sum(axis=-1, keepdims=True)
+
+def cross_entropy(logits: np.ndarray, labels: np.ndarray) -> float:
+    z = logits - logits.max(axis=1, keepdims=True)
+    log_probs = z - np.log(np.exp(z).sum(axis=1, keepdims=True))   # log-softmax
+    return float(-log_probs[np.arange(len(labels)), labels].mean())`},
+ {id:"cos-topk", cat:"ML from scratch", level:"Medium", title:"Cosine top-k search",
+  prompt:`Given a query vector and a matrix of document vectors, return the indices and scores of the k most similar documents by cosine similarity.`,
+  hints:["Normalize, then one matrix-vector multiply gives every similarity.","np.argpartition selects the top k without a full sort."],
+  complexity:"O(n × d) for scores, O(n) to select, O(k log k) to order.", followup:"How would this change for 50 million vectors?",
+  sol:String.raw`import numpy as np
+
+def top_k_cosine(query: np.ndarray, docs: np.ndarray, k: int) -> list[tuple[int, float]]:
+    q = query / np.linalg.norm(query)
+    d = docs / np.linalg.norm(docs, axis=1, keepdims=True)
+    scores = d @ q                                  # one matrix-vector multiply
+    k = min(k, len(scores))
+    idx = np.argpartition(-scores, k - 1)[:k]       # O(n) selection
+    idx = idx[np.argsort(-scores[idx])]             # sort only the k winners
+    return [(int(i), float(scores[i])) for i in idx]`},
+ {id:"kmeans", cat:"ML from scratch", level:"Medium", title:"K-means from scratch",
+  prompt:`Implement k-means: pick k starting centres, assign each point to its nearest centre, move each centre to the mean of its points, and repeat until it stops changing.`,
+  hints:["Broadcasting X[:, None, :] - centers[None, :, :] gives all distances at once.","Handle a cluster that ends up empty by keeping its old centre."],
+  complexity:"O(iterations × n × k × d).", followup:"Implement k-means++ initialization.",
+  sol:String.raw`import numpy as np
+
+def kmeans(X: np.ndarray, k: int, iters: int = 50, seed: int = 0):
+    rng = np.random.default_rng(seed)
+    centers = X[rng.choice(len(X), size=k, replace=False)]
+    for _ in range(iters):
+        dists = np.linalg.norm(X[:, None, :] - centers[None, :, :], axis=2)  # (n, k)
+        labels = dists.argmin(axis=1)
+        new = np.array([X[labels == j].mean(axis=0) if np.any(labels == j) else centers[j]
+                        for j in range(k)])
+        if np.allclose(new, centers):
+            break
+        centers = new
+    return centers, labels`},
+ {id:"prf", cat:"ML from scratch", level:"Easy", title:"Precision, recall and F1",
+  prompt:`Given lists of true and predicted binary labels, return precision, recall and F1 without using a library. Handle division by zero.`,
+  hints:["Count TP, FP and FN in one pass with zip.","If a denominator is zero, return 0.0 for that metric."],
+  complexity:"O(n).", followup:"Extend it to macro-averaged F1 for several classes.",
+  sol:String.raw`def precision_recall_f1(y_true: list[int], y_pred: list[int]) -> tuple[float, float, float]:
+    tp = sum(t == 1 and p == 1 for t, p in zip(y_true, y_pred))
+    fp = sum(t == 0 and p == 1 for t, p in zip(y_true, y_pred))
+    fn = sum(t == 1 and p == 0 for t, p in zip(y_true, y_pred))
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return precision, recall, f1`},
+ {id:"retry", cat:"LLM apps", level:"Easy", title:"Retry with exponential backoff and jitter",
+  prompt:`Write a helper that calls a function and retries on a retryable error up to N attempts, waiting longer each time with random jitter, and re-raises after the last attempt.`,
+  hints:["Delay grows as base × 2^(attempt − 1), capped at a maximum.","“Full jitter”: sleep a random time between 0 and that delay, so many clients don’t retry in sync."],
+  complexity:"Bounded by max_attempts.", followup:"Honour a Retry-After value from a 429 response.",
+  sol:String.raw`import random
+import time
+
+class RetryableError(Exception):
+    pass
+
+def with_retries(fn, max_attempts: int = 5, base: float = 0.5, cap: float = 20.0):
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return fn()
+        except RetryableError:
+            if attempt == max_attempts:
+                raise
+            delay = random.uniform(0, min(cap, base * 2 ** (attempt - 1)))   # full jitter
+            time.sleep(delay)`},
+ {id:"chunker", cat:"LLM apps", level:"Easy", title:"Token chunker with overlap",
+  prompt:`Split a list of token ids into chunks of a given size with a given overlap. Example: 10 tokens, size 4, overlap 1 gives chunks starting at 0, 3 and 6.`,
+  hints:["The step between chunk starts is size − overlap.","Stop once a chunk reaches the end, so you don’t emit a tiny duplicate tail."],
+  complexity:"O(n).", followup:"Snap chunk boundaries to the nearest sentence end.",
+  sol:String.raw`def chunk_tokens(tokens: list[int], size: int, overlap: int) -> list[list[int]]:
+    if not 0 <= overlap < size:
+        raise ValueError("need 0 <= overlap < size")
+    step = size - overlap
+    chunks = []
+    for start in range(0, len(tokens), step):
+        chunks.append(tokens[start:start + size])
+        if start + size >= len(tokens):
+            break
+    return chunks`},
+ {id:"json-extract", cat:"LLM apps", level:"Medium", title:"Extract JSON from an LLM reply",
+  prompt:`A model replied with prose around a JSON object, for example <code>Sure! Here it is: {"label": "refund", "note": "uses {braces}"} Hope that helps.</code> Return the first complete, valid JSON object.`,
+  hints:["Scan from each “{” and track brace depth.","Braces inside strings don’t count, so track whether you’re inside a string and handle escaped quotes."],
+  complexity:"O(n) per candidate start.", followup:"Then validate it against a Pydantic model and retry the LLM once with the error.",
+  sol:String.raw`import json
+
+def extract_json(text: str) -> dict:
+    """Return the first complete JSON object in a model's reply."""
+    start = text.find("{")
+    while start != -1:
+        depth, in_str, escaped = 0, False, False
+        for i in range(start, len(text)):
+            ch = text[i]
+            if in_str:
+                if escaped:
+                    escaped = False
+                elif ch == "\\":
+                    escaped = True
+                elif ch == '"':
+                    in_str = False
+            elif ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return json.loads(text[start:i + 1])
+                    except json.JSONDecodeError:
+                        break
+        start = text.find("{", start + 1)
+    raise ValueError("no valid JSON object found")`}
 ];
 
 const DESIGN_PROMPTS = [
@@ -2918,12 +3817,82 @@ W.cost = root => {
   root.addEventListener("input", upd); upd();
 };
 const KEY = "aiel-progress-v1";
+const today = () => Math.floor(Date.now() / 86400000);
+const blank = () => ({learned:[], known:[], projects:[], solved:[], srs:{}, quiz:{}, updatedAt:0, synced:false});
+function normalize(o){
+  const d = blank(); if (!o || typeof o !== "object") return d;
+  for (const k of ["learned","known","projects","solved"]) if (Array.isArray(o[k])) d[k] = o[k].filter(x => typeof x === "string");
+  for (const k of ["srs","quiz"]) if (o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) d[k] = Object.assign({}, o[k]);
+  d.updatedAt = +o.updatedAt || 0; d.synced = !!o.synced; return d;
+}
+function mergeData(a, b){
+  const d = blank();
+  for (const k of ["learned","known","projects","solved"]) d[k] = [...new Set([...a[k], ...b[k]])];
+  d.srs = Object.assign({}, a.srs);
+  for (const [id, v] of Object.entries(b.srs)) { const cur = d.srs[id]; if (!cur || ((v && v.t) || 0) > (cur.t || 0)) d.srs[id] = v; }
+  d.quiz = Object.assign({}, a.quiz);
+  for (const [id, v] of Object.entries(b.quiz)) d.quiz[id] = Math.max(+d.quiz[id] || 0, +v || 0);
+  d.updatedAt = Math.max(a.updatedAt, b.updatedAt); return d;
+}
 const store = {
-  d:{learned:[], known:[], projects:[]},
-  load(){ try { const r = localStorage.getItem(KEY); if (r){ const o = JSON.parse(r); for (const k in this.d) if (Array.isArray(o[k])) this.d[k] = o[k]; } } catch(e){} },
-  save(){ try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch(e){} },
+  d: blank(),
+  load(){
+    try { const r = localStorage.getItem(KEY); if (r) this.d = normalize(JSON.parse(r)); } catch(e){}
+    if (this.d.known.length){                       // older versions: "known" cards become spaced-repetition level 3
+      for (const id of this.d.known) if (!this.d.srs[id]) this.d.srs[id] = {b:3, due:today(), t:0};
+      this.d.known = []; this.local();
+    }
+  },
+  local(){ try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch(e){} },
+  save(){ this.d.updatedAt = Date.now(); this.local(); sync.push(); },
   has(l,id){ return this.d[l].includes(id); },
   set(l,id,on){ const a = this.d[l], i = a.indexOf(id); if (on && i<0) a.push(id); if (!on && i>=0) a.splice(i,1); this.save(); }
+};
+function setSyncNote(text){ const el = document.getElementById("syncNote"); if (el) el.textContent = text; }
+const sync = {
+  ref:null, ready:false, writing:false, dirty:false, timer:null, watchdog:null,
+  async init(){
+    const c = window.claude; if (!c || typeof c.use !== "function") return;
+    let db = null, user = null;
+    try { [db, user] = await Promise.all([c.use("db"), c.use("user")]); } catch(e){ return; }
+    if (!db || !user) return;
+    let id = null; try { id = await user.id(); } catch(e){}
+    if (!id) return;
+    this.ref = db.doc("data/users/" + id + "/progress");
+    setSyncNote("Connecting to your saved progress…");
+    this.watchdog = setTimeout(() => { if (!this.ready) setSyncNote("Couldn’t reach your saved progress, so it’s saved in this browser for now."); }, 10000);
+    this.ref.onSnapshot(snap => this.receive(snap), () => setSyncNote("Sync paused. Your progress is still saved in this browser."));
+  },
+  receive(snap){
+    if (snap.metadata && snap.metadata.hasPendingWrites) return;
+    if (!this.ready && snap.metadata && snap.metadata.fromCache) return;     // wait for a definitive answer
+    const remote = snap.exists ? normalize(snap.data()) : null;
+    if (!this.ready){
+      this.ready = true; clearTimeout(this.watchdog);
+      if (remote) store.d = store.d.synced ? (remote.updatedAt >= store.d.updatedAt ? remote : store.d) : mergeData(store.d, remote);
+      store.d.synced = true; store.local();
+      setSyncNote("Your progress syncs across your devices while you’re signed in.");
+      refreshView();
+      if (this.dirty) this.push();
+      return;
+    }
+    if (remote && remote.updatedAt > store.d.updatedAt){
+      store.d = remote; store.d.synced = true; store.local(); refreshView();
+    }
+  },
+  push(){
+    if (!this.ref) return;
+    if (!this.ready || this.writing){ this.dirty = true; return; }
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.write(), 1200);
+  },
+  async write(){
+    this.writing = true; this.dirty = false;
+    const data = JSON.parse(JSON.stringify(store.d)); delete data.synced;
+    try { await this.ref.set(data); setSyncNote("Your progress syncs across your devices while you’re signed in."); }
+    catch(e){ setSyncNote("Couldn’t save to your account just now. It’s saved in this browser."); }
+    this.writing = false;
+    if (this.dirty) this.push();
+  }
 };
 store.load();
 
@@ -3001,6 +3970,7 @@ function renderLearn(id){
         ${t.note ? `<div class="note">${t.note}</div>` : ""}
         <h2>Interview questions</h2>
         ${t.qa.map(([q,a]) => `<details class="qa"><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join("")}
+        ${quickCheckHTML(t)}
         <div class="lesson-foot">
           <button class="btn ${learned?"on":"primary"}" type="button" data-learn aria-pressed="${learned}">${learned?"Learned":"Mark as learned"}</button>
           <div class="row">
@@ -3018,6 +3988,7 @@ function renderLearn(id){
     const b = $("[data-learn]", v); b.className = "btn " + (on?"on":"primary"); b.textContent = on ? "Learned" : "Mark as learned"; b.setAttribute("aria-pressed", on);
     $("[data-toclist]").innerHTML = tocHTML($("#tocSearch").value);
   });
+  bindQuickCheck(t, v);
   $$("[data-sec]", v).forEach(b => b.addEventListener("click", () => { const el = document.getElementById("sec-" + b.dataset.sec); if (el) el.scrollIntoView({block:"start", behavior: REDUCED ? "auto" : "smooth"}); }));
   const cp = $("[data-copy]", v);
   if (cp) cp.addEventListener("click", async () => {
@@ -3050,61 +4021,154 @@ function renderPlayground(){
   WIDGETS.forEach(w => W[w.id]($("[data-body]", $("#w-" + w.id))));
 }
 
-/* ---------- flashcards ---------- */
+/* ---------- flashcards (spaced repetition) ---------- */
 const DECK = TOPICS.flatMap(t => t.qa.map(([q,a],i) => ({id:t.id+"-"+i, q, a, s:t.s, title:t.title})));
-const fc = {filter:"all", unknown:false, order:[], i:0, flipped:false};
-function buildDeck(shuffle){
-  let cards = DECK.filter(c => (fc.filter==="all" || c.s === +fc.filter) && (!fc.unknown || !store.has("known", c.id)));
-  if (shuffle) for (let i=cards.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [cards[i],cards[j]] = [cards[j],cards[i]]; }
+const INTERVALS = [0, 1, 3, 7, 16, 35];          // days until the next review, by level
+const srsOf = id => store.d.srs[id];
+const isDue = id => { const r = srsOf(id); return !r || r.due <= today(); };
+const isMastered = id => { const r = srsOf(id); return !!r && r.b >= 3; };
+const fc = {filter:"all", mode:"due", order:[], i:0, flipped:false};
+function shuffleArr(a){ for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function buildDeck(){
+  const inStage = DECK.filter(c => fc.filter==="all" || c.s === +fc.filter);
+  let cards;
+  if (fc.mode === "due") cards = [...shuffleArr(inStage.filter(c => srsOf(c.id) && isDue(c.id))), ...shuffleArr(inStage.filter(c => !srsOf(c.id)))];
+  else if (fc.mode === "weak") cards = shuffleArr(inStage.filter(c => srsOf(c.id) && srsOf(c.id).b <= 1));
+  else cards = shuffleArr(inStage.slice());
   fc.order = cards.map(c => c.id); fc.i = 0; fc.flipped = false;
+}
+function rate(id, good){
+  const r = srsOf(id) || {b:0};
+  const b = good ? Math.min(5, (r.b || 0) + 1) : 0;
+  store.d.srs[id] = {b, due: today() + (good ? INTERVALS[b] : 0), t: Date.now()};
+  store.save();
 }
 function renderFlashcards(init){
   const v = $("#v-flashcards");
   if (init || !$(".fc-wrap", v)){
-    buildDeck(true);
+    buildDeck();
     v.innerHTML = `<div class="fc-wrap"><h1>Flashcards</h1>
-      <p class="muted">${DECK.length} interview questions from every lesson. Answer out loud first, then flip the card.</p>
+      <p class="muted">${DECK.length} interview questions with spaced repetition: cards you know come back after 1, 3, 7, 16 and then 35 days, and cards you miss come back today. Answer out loud first, then flip.</p>
       <div class="fc-ctrl">
         <label for="fcStage" class="sr">Stage</label>
         <select id="fcStage"><option value="all">All stages</option>${STAGES.map(s=>`<option value="${s.id}">${s.id}. ${s.name}</option>`).join("")}</select>
-        <label><input type="checkbox" id="fcUnknown"> Only cards I haven’t mastered</label>
+        <label for="fcMode" class="sr">Which cards</label>
+        <select id="fcMode"><option value="due">Due today and new</option><option value="weak">Ones I keep missing</option><option value="all">All cards</option></select>
         <button class="btn small" type="button" id="fcShuffle">Shuffle</button>
       </div>
       <div data-card></div></div>`;
-    $("#fcStage").addEventListener("change", e => { fc.filter = e.target.value; buildDeck(true); drawCard(); });
-    $("#fcUnknown").addEventListener("change", e => { fc.unknown = e.target.checked; buildDeck(true); drawCard(); });
-    $("#fcShuffle").addEventListener("click", () => { buildDeck(true); drawCard(); });
+    $("#fcStage").addEventListener("change", e => { fc.filter = e.target.value; buildDeck(); drawCard(); });
+    $("#fcMode").addEventListener("change", e => { fc.mode = e.target.value; buildDeck(); drawCard(); });
+    $("#fcShuffle").addEventListener("click", () => { buildDeck(); drawCard(); });
   }
   drawCard();
 }
 function drawCard(){
-  const box = $("[data-card]");
-  const known = DECK.filter(c => store.has("known", c.id)).length;
+  const box = $("[data-card]"); if (!box) return;
+  const mastered = DECK.filter(c => isMastered(c.id)).length;
+  const dueNow = DECK.filter(c => srsOf(c.id) && isDue(c.id)).length;
+  const stats = `${dueNow} review${dueNow===1?"":"s"} due today. Mastered: ${mastered} of ${DECK.length}.`;
   if (!fc.order.length){
-    box.innerHTML = `<div class="note"><b>Nothing left in this pile.</b> You’ve mastered every card here. Untick “Only cards I haven’t mastered” or pick another stage to keep practising.</div>`; return;
+    box.innerHTML = `<div class="note"><b>Nothing here right now.</b> ${fc.mode==="due" ? "No reviews are due today in this stage. Come back tomorrow, or switch to “All cards”." : "No cards match this filter."}<p class="muted" style="margin:10px 0 0">${stats}</p></div>`; return;
   }
   if (fc.i >= fc.order.length){
-    box.innerHTML = `<div class="note"><b>Round complete.</b> You’ve mastered ${known} of ${DECK.length} cards overall.<div class="row" style="margin-top:12px"><button class="btn small primary" type="button" data-again>Start another round</button></div></div>`;
-    $("[data-again]", box).addEventListener("click", () => { buildDeck(true); drawCard(); }); return;
+    box.innerHTML = `<div class="note"><b>Session complete.</b> ${stats}<div class="row" style="margin-top:12px"><button class="btn small primary" type="button" data-again>Start another session</button></div></div>`;
+    $("[data-again]", box).addEventListener("click", () => { buildDeck(); drawCard(); }); return;
   }
-  const c = DECK.find(x => x.id === fc.order[fc.i]), s = stageOf(c.s), isKnown = store.has("known", c.id);
+  const c = DECK.find(x => x.id === fc.order[fc.i]), s = stageOf(c.s), r = srsOf(c.id);
+  const nextDays = INTERVALS[Math.min(5, ((r && r.b) || 0) + 1)];
   box.innerHTML = `
-    <p class="muted" aria-live="polite">Card ${fc.i+1} of ${fc.order.length}. Mastered overall: ${known} of ${DECK.length}.</p>
+    <p class="muted" aria-live="polite">Card ${fc.i+1} of ${fc.order.length}. ${stats}</p>
     <button type="button" class="card ${fc.flipped?"flipped":""}" style="--c:${s.c}" data-flip aria-label="${fc.flipped?"Answer shown. Activate to show the question":"Question shown. Activate to show the answer"}">
       <span class="card-in">
-        <span class="face front" ${fc.flipped?'aria-hidden="true"':""}><small>${esc(c.title)}${isKnown?", mastered":""}</small><span class="q">${esc(c.q)}</span><span class="hint">Tap or press Enter to flip</span></span>
+        <span class="face front" ${fc.flipped?'aria-hidden="true"':""}><small>${esc(c.title)}${r ? `, level ${r.b} of 5` : ", new card"}</small><span class="q">${esc(c.q)}</span><span class="hint">Tap or press Enter to flip</span></span>
         <span class="face back" ${fc.flipped?"":'aria-hidden="true"'}><small>Strong answer</small><span class="a">${esc(c.a)}</span><span class="hint">Tap or press Enter to see the question again</span></span>
       </span>
     </button>
     <div class="row" style="margin-top:16px">
-      <button class="btn" type="button" data-again>Review again later</button>
-      <button class="btn primary" type="button" data-knew>I knew it</button>
+      <button class="btn" type="button" data-again>Missed it, show again today</button>
+      <button class="btn primary" type="button" data-knew>I knew it, next in ${nextDays} day${nextDays===1?"":"s"}</button>
       <a class="btn small" href="#t-${c.id.replace(/-\d+$/,"")}">Open the lesson</a>
     </div>`;
   $("[data-flip]", box).addEventListener("click", () => { fc.flipped = !fc.flipped; drawCard(); $("[data-flip]").focus(); });
-  $("[data-knew]", box).addEventListener("click", () => { store.set("known", c.id, true); fc.i++; fc.flipped = false; drawCard(); });
-  $("[data-again]", box).addEventListener("click", () => { store.set("known", c.id, false); fc.order.push(fc.order.splice(fc.i,1)[0]); fc.flipped = false; drawCard(); });
+  $("[data-knew]", box).addEventListener("click", () => { rate(c.id, true); fc.i++; fc.flipped = false; drawCard(); });
+  $("[data-again]", box).addEventListener("click", () => { rate(c.id, false); fc.order.push(fc.order.splice(fc.i,1)[0]); fc.flipped = false; drawCard(); });
 }
+
+/* ---------- quick check (per lesson) ---------- */
+function seeded(str){ let h = 2166136261; for (const ch of str){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000003) / 1000003; }; }
+function quizItems(t){
+  let pool = DECK.filter(c => c.s === t.s && c.id.replace(/-\d+$/,"") !== t.id);
+  if (pool.length < 2) pool = DECK.filter(c => c.id.replace(/-\d+$/,"") !== t.id);
+  return t.qa.map(([q,a], i) => {
+    const rnd = seeded(t.id + ":" + i), picks = [];
+    while (picks.length < 2){ const c = pool[Math.floor(rnd() * pool.length)]; if (!picks.includes(c.a) && c.a !== a) picks.push(c.a); }
+    const opts = [a, ...picks];
+    for (let k = opts.length-1; k > 0; k--){ const j = Math.floor(rnd() * (k+1)); [opts[k], opts[j]] = [opts[j], opts[k]]; }
+    return {q, opts, correct: opts.indexOf(a)};
+  });
+}
+function quickCheckHTML(t){
+  const best = store.d.quiz[t.id];
+  return `<h2>Quick check</h2>
+    <p class="muted">Pick the answer that fits each question. ${best ? `Your best so far: ${best} of ${t.qa.length}.` : "Your best score is saved."}</p>
+    <div class="qc" data-qc>${quizItems(t).map((it, i) => `<div class="qc-item"><p class="qc-q">${esc(it.q)}</p>
+      ${it.opts.map((o, k) => `<button type="button" class="qc-opt" data-qi="${i}" data-oi="${k}">${esc(o)}</button>`).join("")}
+      <div class="fb" data-qf="${i}" aria-live="polite"></div></div>`).join("")}</div>
+    <p class="muted" data-qs aria-live="polite"></p>`;
+}
+function bindQuickCheck(t, root){
+  const box = $("[data-qc]", root); if (!box) return;
+  const items = quizItems(t), answers = {};
+  box.addEventListener("click", e => {
+    const b = e.target.closest("[data-qi]"); if (!b) return;
+    const i = +b.dataset.qi, k = +b.dataset.oi; if (i in answers) return;
+    answers[i] = k === items[i].correct;
+    $$(`[data-qi="${i}"]`, box).forEach(x => { x.disabled = true; if (+x.dataset.oi === items[i].correct) x.classList.add("right"); });
+    if (!answers[i]) b.classList.add("wrong");
+    $(`[data-qf="${i}"]`, box).innerHTML = answers[i] ? "<b>Correct.</b>" : "<b>Not quite.</b> The highlighted answer is the right one.";
+    if (Object.keys(answers).length === items.length){
+      const score = Object.values(answers).filter(Boolean).length;
+      if (score > (+store.d.quiz[t.id] || 0)){ store.d.quiz[t.id] = score; store.save(); }
+      $("[data-qs]", root).textContent = `You scored ${score} of ${items.length}.` + (score < items.length ? " Reread the lesson and try again later." : " Nice work.");
+    }
+  });
+}
+
+/* ---------- coding practice ---------- */
+const PR_COLORS = {"Python":"var(--l1)", "SQL":"var(--l2)", "Pandas":"var(--l5)", "ML from scratch":"var(--l3)", "LLM apps":"var(--l4)"};
+const pr = {cat:"All", hints:{}, open:{}};
+function renderPractice(){
+  const v = $("#v-practice");
+  const cats = ["All", ...new Set(PRACTICE.map(p => p.cat))];
+  const list = PRACTICE.filter(p => pr.cat === "All" || p.cat === pr.cat);
+  const solved = PRACTICE.filter(p => store.has("solved", p.id)).length;
+  v.innerHTML = `<div class="pr-wrap"><h1>Coding practice</h1>
+    <p class="muted">${PRACTICE.length} problems in the style of AI engineering coding rounds. Solve each one in your own editor or notebook first, out loud, then use the hints and compare with the solution. Solved: ${solved} of ${PRACTICE.length}.</p>
+    <div class="chips" role="group" aria-label="Filter by category" style="--c:var(--ink);margin-bottom:22px">${cats.map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c===pr.cat}">${esc(c)}</button>`).join("")}</div>
+    <div class="pr-list">${list.map(p => {
+      const shown = pr.hints[p.id] || 0, done = store.has("solved", p.id), open = !!pr.open[p.id];
+      return `<article class="pr" style="--c:${PR_COLORS[p.cat]}">
+        <header><h3>${esc(p.title)}</h3><span class="tag">${esc(p.cat)}</span><span class="tag">${p.level}</span>${done ? '<span class="tag">Solved</span>' : ""}</header>
+        <p>${p.prompt}</p>
+        ${p.hints.slice(0, shown).map((h, i) => `<p class="pr-hint"><b>Hint ${i+1}.</b> ${esc(h)}</p>`).join("")}
+        <div class="row">
+          ${shown < p.hints.length ? `<button class="btn small" type="button" data-hint="${p.id}">Show hint ${shown+1} of ${p.hints.length}</button>` : ""}
+          <button class="btn small" type="button" data-sol="${p.id}" aria-expanded="${open}">${open ? "Hide solution" : "Show solution"}</button>
+          <button class="btn small ${done?"on":""}" type="button" data-done="${p.id}" aria-pressed="${done}">${done ? "Solved" : "Mark as solved"}</button>
+        </div>
+        ${open ? `<div class="pr-sol"><div class="codewrap"><pre class="code" tabindex="0"><code>${esc(p.sol)}</code></pre></div>
+          <p><b>Complexity:</b> ${esc(p.complexity)}</p><p><b>Follow-up:</b> ${esc(p.followup)}</p></div>` : ""}
+      </article>`; }).join("")}</div></div>`;
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest("#v-practice")) return;
+  const c = e.target.closest("[data-cat]"); if (c){ pr.cat = c.dataset.cat; renderPractice(); return; }
+  const h = e.target.closest("[data-hint]"); if (h){ pr.hints[h.dataset.hint] = (pr.hints[h.dataset.hint] || 0) + 1; renderPractice(); return; }
+  const s = e.target.closest("[data-sol]"); if (s){ pr.open[s.dataset.sol] = !pr.open[s.dataset.sol]; renderPractice(); return; }
+  const d = e.target.closest("[data-done]"); if (d){ store.set("solved", d.dataset.done, !store.has("solved", d.dataset.done)); renderPractice(); }
+});
 
 /* ---------- interview ---------- */
 let ivReady = false, ivTimer = null;
@@ -3176,7 +4240,14 @@ function ask(){
 }
 
 /* ---------- router ---------- */
-const VIEWS = ["roadmap","learn","playground","flashcards","interview"];
+const VIEWS = ["roadmap","learn","playground","practice","flashcards","interview"];
+function refreshView(){
+  if (!$("#v-roadmap").hidden) renderRoadmap();
+  else if (!$("#v-learn").hidden && currentTopic) renderLearn(currentTopic);
+  else if (!$("#v-flashcards").hidden) drawCard();
+  else if (!$("#v-practice").hidden) renderPractice();
+  else if (!$("#v-interview").hidden) drawChecks();
+}
 function route(){
   const h = decodeURIComponent((location.hash || "#roadmap").slice(1));
   let view = "roadmap", arg = null;
@@ -3189,6 +4260,7 @@ function route(){
   if (view === "roadmap") renderRoadmap();
   if (view === "learn") renderLearn(arg);
   if (view === "playground") renderPlayground();
+  if (view === "practice") renderPractice();
   if (view === "flashcards") renderFlashcards(false);
   if (view === "interview") renderInterview();
   const target = view === "playground" && arg && document.getElementById("w-"+arg);
@@ -3219,11 +4291,12 @@ const resetBtn = $("#resetBtn"); let resetArmed = null;
 resetBtn.addEventListener("click", () => {
   if (!resetArmed){ resetBtn.textContent = "Press again to erase all progress"; resetArmed = setTimeout(() => { resetArmed = null; resetBtn.textContent = "Reset progress"; }, 3500); return; }
   clearTimeout(resetArmed); resetArmed = null;
-  store.d = {learned:[], known:[], projects:[]}; store.save();
+  store.d = blank(); store.d.synced = sync.ready; store.save();
   resetBtn.textContent = "Progress reset"; setTimeout(() => resetBtn.textContent = "Reset progress", 2000);
   ivReady = false; route();
 });
 
 route();
+sync.init();
 </script>
 </body></html>
