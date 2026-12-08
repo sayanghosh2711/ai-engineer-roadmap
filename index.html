@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#EDF0F4; --surface:#FFFFFF; --surface-2:#E2E7EE; --ink:#18212E; --ink-2:#4B5668; --rule:#CBD3DD;
+  --bg:#FFFFFF; --surface:#F5F7FA; --surface-2:#E8ECF1; --ink:#1A2230; --ink-2:#525D6E; --rule:#DCE1E7;
   --l1:#1F6FEB; --l2:#0B8C7E; --l3:#7446D6; --l4:#CF2F70; --l5:#C77700; --l6:#2B8F48; --l7:#56647D;
   --on-line:#FFFFFF; --good:#2B8F48; --bad:#C8323B;
   --sans:"Overpass", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -345,6 +345,73 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .prompts li{margin-bottom:6px}
 
 footer{max-width:1180px;margin:0 auto;padding:22px 20px 40px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--ink-2);font-size:.92rem}
+
+/* ===== simple tutorial layout ===== */
+.topbar,body::before{background:var(--bg)}
+.home{max-width:1000px}
+.home h1{font-size:clamp(1.9rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em;margin:6px 0 10px}
+.home .lede{font-size:1.1rem;color:var(--ink-2);max-width:66ch;margin-bottom:18px}
+.hstep{margin-top:36px;padding-top:22px;border-top:1px solid var(--rule)}
+.hstep h2{font-size:1.35rem;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.stepno{font-size:.9rem;font-weight:800;color:var(--c)}
+.hstep > p{margin:8px 0 12px;max-width:78ch}
+.toplist{columns:2 280px;column-gap:44px;margin:0;padding-left:24px}
+.toplist li{break-inside:avoid;padding:5px 0}
+.toplist li::marker{color:var(--ink-2);font-weight:600}
+.toplist a{color:var(--ink);font-weight:600;text-decoration:none}
+.toplist a:hover{color:var(--l1);text-decoration:underline}
+.toplist li.done a::after{content:" ✓";color:var(--good);font-weight:800}
+
+.learn{grid-template-columns:250px minmax(0,1fr);gap:48px}
+.toc h4{font-size:.85rem;font-weight:800;color:var(--ink-2);margin:18px 0 6px}
+.toc ul{border-left:2px solid var(--rule);margin-left:2px;padding-left:0}
+.toc li a{border-radius:0;padding:4px 10px 4px 14px;margin-left:-2px;border-left:2px solid transparent}
+.toc li a[aria-current="true"]{background:none;border-left-color:var(--ink);color:var(--ink)}
+.toc input{background:var(--bg)}
+
+.lesson{max-width:760px}
+.crumbs{font-size:.9rem;color:var(--ink-2);margin-bottom:10px}
+.crumbs a{color:var(--ink-2)}
+.lesson h1{font-size:clamp(1.8rem,4vw,2.4rem);letter-spacing:-.02em;margin-bottom:8px}
+.lmeta{margin:0 0 18px}
+.lmeta > span:not(.fs-ctl){background:none;padding:0}
+.contents{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin:0 0 26px}
+.contents ol{margin:8px 0 0;padding-left:22px;columns:2 240px;column-gap:28px}
+.contents li{break-inside:avoid;padding:2px 0;color:var(--ink-2)}
+.contents button{background:none;border:0;padding:0;color:var(--l1);cursor:pointer;text-align:left;font-size:.97rem;line-height:1.45}
+.contents button:hover{text-decoration:underline}
+.lsec{scroll-margin-top:90px}
+.lesson h2,.lsec h2{font-size:1.45rem;font-weight:800;margin:38px 0 12px}
+.lsec h3{font-size:1.15rem;margin:22px 0 8px}
+.hook{border-left:4px solid var(--c);background:var(--surface);border-radius:0 6px 6px 0;padding:12px 16px;margin:0 0 18px;font-size:1.05rem;line-height:1.55}
+.lesson .body b,.lesson .sec-body b{background:none}
+.sec-body{padding:0}
+.lsec.warn .sec-body{border-left:4px solid var(--l5);padding-left:16px}
+.sec-body pre.diagram,.sec-body .formula{background:var(--surface)}
+.sec-body .tbl{background:var(--bg)}
+.sec-body .tbl th{background:var(--surface)}
+.tryit{font-weight:700;color:var(--l1)}
+details.qa{background:var(--bg)}
+.lesson-foot{display:block;margin-top:40px;padding-top:22px;border-top:1px solid var(--rule)}
+.learned-toggle{display:inline-flex;gap:10px;align-items:center;font-weight:700;cursor:pointer}
+.learned-toggle input{width:20px;height:20px;accent-color:var(--good);margin:0}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.pn a{display:block;border:1px solid var(--rule);border-radius:8px;padding:12px 16px;text-decoration:none;font-weight:700;color:var(--ink);line-height:1.35}
+.pn a:hover{border-color:var(--l1);color:var(--l1)}
+.pn small{display:block;font-weight:600;color:var(--ink-2);font-size:.82rem;margin-bottom:2px}
+.pn-next{text-align:right;grid-column:2}
+@media (max-width:900px){.learn{grid-template-columns:minmax(0,1fr);gap:0}}
+@media (max-width:560px){.pn{grid-template-columns:1fr}.pn-next{grid-column:1}}
+
+.vids{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.vids a{display:flex;gap:14px;align-items:center;padding:12px 16px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.vids a:hover{border-color:var(--l1)}
+.vids b{display:block;line-height:1.35}
+.vids small{display:block;color:var(--ink-2);font-size:.88rem;margin-top:2px}
+.play{flex:none;width:38px;height:28px;border-radius:7px;background:#D92B2B;position:relative}
+.play::after{content:"";position:absolute;left:15px;top:8px;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff}
+.vsearch{font-size:.95rem;color:var(--ink-2)}
+.vsearch a{color:var(--l1)}
 </style>
 </head>
 <body>
@@ -3937,37 +4004,18 @@ const countIn = s => TOPICS.filter(t => t.s === s).length;
 /* ---------- roadmap ---------- */
 function renderRoadmap(){
   const done = store.d.learned.filter(id => topicById(id)).length, nx = nextUp();
-  const v = $("#v-roadmap");
-  v.innerHTML = `
-  <div class="hero">
-    <h1>AI engineer interview roadmap</h1>
-    <p class="lede">Seven lines and ${TOPICS.length} stops, from production Python to AI security and system design. Learn each stop, mark it as learned, then practise in the playground, with flashcards and in a timed mock interview.</p>
-    <div class="row">
-      <a class="btn primary" href="#t-${nx.id}">${done ? "Continue" : "Start"} with ${esc(nx.title)}</a>
-      <a class="btn" href="#flashcards">Practise flashcards</a>
-    </div>
-    <div class="overall"><span class="track" aria-hidden="true"><span class="fill" style="display:block;width:${(done/TOPICS.length*100).toFixed(1)}%"></span></span><span>${done} of ${TOPICS.length} stops learned</span></div>
-  </div>
-  <ol class="metro" aria-label="Stages in order">
-    ${STAGES.map(s => { const n = learnedIn(s.id), c = countIn(s.id); return `
-    <li class="stn ${n===c?"complete":""}" style="--c:${s.c}">
-      <button type="button" data-jump="${s.id}"><span class="ring">${s.id}</span>
-      <span class="txt"><span class="nm" style="display:block">${s.short}</span><span class="meta" style="display:block">${n} of ${c} stops<br>${s.weeks}</span></span></button>
-    </li>`; }).join("")}
-  </ol>
-  <div class="lines">
-    ${STAGES.map(s => `
-    <article class="line" id="line-${s.id}" style="--c:${s.c}">
-      <div class="line-head"><span class="badge">${s.id}</span><h3>${s.name}</h3></div>
-      <p class="why">${s.why}</p><span class="weeks">${s.weeks}, ${countIn(s.id)} stops</span>
-      <ol class="stops">
-        ${TOPICS.filter(t => t.s === s.id).map(t => `
-        <li class="stop ${store.has("learned",t.id)?"done":""}"><button type="button" data-topic="${t.id}">
-          <span class="pin" aria-hidden="true"></span>
-          <span><span class="t">${esc(t.title)}${t.latest?'<span class="tag">Latest</span>':""}${store.has("learned",t.id)?'<span class="sr"> (learned)</span>':""}</span><span class="h">${esc(t.hook)}</span></span>
-        </button></li>`).join("")}
-      </ol>
-    </article>`).join("")}
+  $("#v-roadmap").innerHTML = `
+  <div class="home">
+    <h1>AI Engineer Interview Roadmap</h1>
+    <p class="lede">${TOPICS.length} short tutorials in ${STAGES.length} steps, from Python basics to AI security and system design. Read them in order, try the examples, then test yourself with flashcards, coding practice and mock interviews.</p>
+    <div class="row"><a class="btn primary" href="#t-${nx.id}">${done ? "Continue" : "Start"}: ${esc(nx.title)}</a><span class="muted">${done} of ${TOPICS.length} tutorials done</span></div>
+    ${STAGES.map(st => `<section class="hstep" id="line-${st.id}" style="--c:${st.c}">
+      <h2><span class="stepno">Step ${st.id}</span>${esc(st.name)}</h2>
+      <p class="muted">${st.why} ${st.weeks === "Ongoing" ? "Keep practising this throughout." : "Allow about " + st.weeks + "."}</p>
+      <ol class="toplist">${TOPICS.filter(t => t.s === st.id).map(t => {
+        const d = store.has("learned", t.id);
+        return `<li class="${d ? "done" : ""}"><a href="#t-${t.id}">${esc(t.title)}</a>${d ? '<span class="sr"> (done)</span>' : ""}</li>`; }).join("")}</ol>
+    </section>`).join("")}
   </div>`;
 }
 
@@ -3982,44 +4030,87 @@ function setFs(art, d){
   fsLevel = Math.max(-1, Math.min(3, fsLevel + d)); art.style.setProperty("--fs", (1 + fsLevel * 0.1).toFixed(2));
   try { localStorage.setItem("aiel-fs", fsLevel); } catch(e){}
 }
+
+/* ---------- YouTube videos (verified links only) ---------- */
+const V = (id, title, by) => ({id, title, by});
+const VIDEOS = {
+  nn: [V("aircAruvnKk","But what is a neural network?","3Blue1Brown"), V("Ilg3gGewQ5U","What is backpropagation really doing?","3Blue1Brown"), V("VMj-3S1tku0","The spelled-out intro to neural networks and backpropagation: building micrograd","Andrej Karpathy")],
+  gd: [V("IHZwWFHWa-w","Gradient descent, how neural networks learn","3Blue1Brown"), V("tIeHLnjs5U8","Backpropagation calculus","3Blue1Brown")],
+  transformer: [V("wjZofJX0v4M","Transformers, the tech behind LLMs","3Blue1Brown"), V("eMlx5fFNoYc","Attention in transformers, step-by-step","3Blue1Brown"), V("kCc8FmEb1nY","Let’s build GPT: from scratch, in code, spelled out","Andrej Karpathy")],
+  llm: [V("zjkBMFhNj_g","Intro to Large Language Models","Andrej Karpathy"), V("zduSFxRajkE","Let’s build the GPT Tokenizer","Andrej Karpathy")],
+  scaling: [V("7xTGNNLPyMI","Deep Dive into LLMs like ChatGPT","Andrej Karpathy")],
+  gpu: [V("l8pRSuU81PU","Let’s reproduce GPT-2 (124M)","Andrej Karpathy")],
+  unsupervised: [V("FgakZw6K1QQ","Principal Component Analysis (PCA), Step-by-Step","StatQuest")],
+  supervised: [V("OtD8wVaFm6E","XGBoost Part 1: Regression","StatQuest")],
+  docker: [V("Gjnup-PuquQ","Docker in 100 Seconds","Fireship")],
+  git: [V("scEDHsr3APg","CI/CD in 100 Seconds","Fireship")],
+  deploy: [V("PziYflu8cB8","Kubernetes in 100 Seconds","Fireship")],
+  rag: [V("T-D1OfcDW1M","What is Retrieval-Augmented Generation (RAG)?","IBM Technology"), V("sVcwVQRHIc8","Learn RAG From Scratch","Lance Martin, LangChain")],
+  evals: [V("BsWxPI9UM4c","Why AI evals are the hottest new skill","Hamel Husain and Shreya Shankar")],
+  context: [V("T9aRN5JkmL8","Prompt engineering deep dive","Anthropic")],
+  agents: [V("D7_ipDqhtwk","How We Build Effective Agents","Barry Zhang, Anthropic")],
+  mcp: [V("tzrwxLNHtRY","Model Context Protocol Clearly Explained","codebasics"), V("7j1t3UZA1TY","MCP vs API","IBM Technology")]
+};
+const SEARCH_HINT = {1:"tutorial for beginners", 2:"StatQuest", 3:"deep learning lecture", 4:"tutorial", 5:"tutorial", 6:"AI security", 7:"interview tips"};
+function ytSearch(q){ return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); }
+function videosHTML(t){
+  const kw = t.title.replace(/\s*\(.*?\)\s*/g, " ").replace(/:.*$/, "").trim();
+  const picks = VIDEOS[t.id] || [];
+  const q1 = kw + " explained", q2 = t.s === 2 ? "StatQuest " + kw : kw + " " + SEARCH_HINT[t.s];
+  return `<section class="lsec" id="videos"><h2>Watch on YouTube</h2>
+    ${picks.length ? `<p class="muted">Hand-picked videos from well-known teachers. They open on YouTube in a new tab.</p>
+    <ul class="vids">${picks.map(v => `<li><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer"><span class="play" aria-hidden="true"></span><span><b>${esc(v.title)}</b><small>${esc(v.by)}</small></span></a></li>`).join("")}</ul>`
+      : `<p class="muted">Search YouTube for good explanations of this topic. Results open in a new tab.</p>`}
+    <p class="vsearch">More on YouTube: <a href="${ytSearch(q1)}" target="_blank" rel="noopener noreferrer">“${esc(q1)}”</a> or <a href="${ytSearch(q2)}" target="_blank" rel="noopener noreferrer">“${esc(q2)}”</a></p>
+  </section>`;
+}
+
 function renderLearn(id){
   const t = topicById(id) || nextUp(); currentTopic = t.id;
-  const s = stageOf(t.s), i = TOPICS.indexOf(t), prev = TOPICS[i-1], next = TOPICS[i+1];
+  const st = stageOf(t.s), i = TOPICS.indexOf(t), prev = TOPICS[i-1], next = TOPICS[i+1];
   const learned = store.has("learned", t.id);
   const wid = t.widget && WIDGETS.find(w => w.id === t.widget);
+  const secs = [["intro", "Introduction"]];
+  if (t.code || t.note) secs.push(["example", "Example"]);
+  secs.push(["videos", "Watch on YouTube"]);
+  (t.deep || []).forEach((d, k) => secs.push(["sec-" + k, d.h]));
+  secs.push(["questions", "Interview questions"], ["check", "Quick check"]);
   const v = $("#v-learn");
   v.innerHTML = `
   <div class="learn">
-    <aside class="toc" aria-label="All topics">
-      <label class="sr" for="tocSearch">Search topics</label>
-      <input id="tocSearch" type="search" placeholder="Search topics" autocomplete="off">
+    <aside class="toc" aria-label="All tutorials">
+      <label class="sr" for="tocSearch">Search tutorials</label>
+      <input id="tocSearch" type="search" placeholder="Search tutorials" autocomplete="off">
       <div data-toclist>${tocHTML("")}</div>
     </aside>
     <div>
-      <div class="toc-mobile"><label class="sr" for="tocSel">Choose a topic</label>
-        <select id="tocSel">${STAGES.map(st => `<optgroup label="${st.id}. ${st.name}">${TOPICS.filter(x=>x.s===st.id).map(x=>`<option value="${x.id}" ${x.id===t.id?"selected":""}>${store.has("learned",x.id)?"✓ ":""}${esc(x.title)}</option>`).join("")}</optgroup>`).join("")}</select></div>
-      <article class="lesson" style="--c:${s.c}">
-        <div class="crumb"><span class="badge">${s.id}</span><span>${s.name}, stop ${TOPICS.filter(x=>x.s===s.id).indexOf(t)+1} of ${countIn(s.id)}</span>${t.latest?'<span class="tag">Latest</span>':""}</div>
+      <div class="toc-mobile"><label class="sr" for="tocSel">Choose a tutorial</label>
+        <select id="tocSel">${STAGES.map(x => `<optgroup label="Step ${x.id}: ${x.name}">${TOPICS.filter(y => y.s === x.id).map(y => `<option value="${y.id}" ${y.id === t.id ? "selected" : ""}>${store.has("learned", y.id) ? "✓ " : ""}${esc(y.title)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+      <article class="lesson" style="--c:${st.c}">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#roadmap">Roadmap</a> <span aria-hidden="true">›</span> Step ${st.id}: ${esc(st.name)}</nav>
         <h1>${esc(t.title)}</h1>
-        <div class="lmeta"><span>${readMins(t)} min read</span>${t.deep ? `<span>${t.deep.length} sections</span>` : ""}<span>${t.qa.length} interview questions</span>
+        <div class="lmeta"><span>${readMins(t)} min read</span>
           <span class="fs-ctl" role="group" aria-label="Text size"><button type="button" class="btn small" data-fs="-1" aria-label="Smaller text">A−</button><button type="button" class="btn small" data-fs="1" aria-label="Larger text">A+</button></span></div>
-        <div class="hook"><small>Remember it</small><p>${esc(t.hook)}</p></div>
-        <h2 class="first">The idea in short</h2>
-        <div class="body">${t.body}</div>
-        ${wid ? `<a class="btn small tryit" href="#w-${wid.id}">Try it: ${esc(wid.title)}</a>` : ""}
-        ${t.code ? `<h2>Example</h2><div class="codewrap"><button class="btn small copy" type="button" data-copy>Copy</button><pre class="code" tabindex="0"><code>${esc(t.code.src)}</code></pre></div>` : ""}
-        ${t.note ? `<div class="note">${t.note}</div>` : ""}
-        ${t.deep ? `<div class="deep-head"><h2>Go deeper</h2><div class="row"><button class="btn small" type="button" data-expand="1">Expand all</button><button class="btn small" type="button" data-expand="0">Collapse all</button></div></div>
-        <p class="muted" style="margin:0 0 12px">Open one section at a time, or expand everything. Sections about mistakes and pitfalls are marked in amber.</p>
-        <div class="deep">${t.deep.map((d,k)=>`<details class="sec${/mistake|pitfall|caveat|trap|risk|fail/i.test(d.h) ? " warn" : ""}" id="sec-${k}" ${k===0?"open":""}><summary><span class="sn">${k+1}</span><span>${esc(d.h)}</span></summary><div class="sec-body">${d.html}</div></details>`).join("")}</div>` : ""}
-        <h2>Interview questions</h2>
-        ${t.qa.map(([q,a]) => `<details class="qa"><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join("")}
-        ${quickCheckHTML(t)}
+        <div class="contents"><b>In this article</b><ol>${secs.map(([sid, h]) => `<li><button type="button" data-go="${sid}">${esc(h)}</button></li>`).join("")}</ol></div>
+        <section class="lsec" id="intro">
+          <p class="hook"><b>Remember it:</b> ${esc(t.hook)}</p>
+          <div class="body">${t.body}</div>
+          ${wid ? `<p><a class="tryit" href="#w-${wid.id}">Try the interactive demo: ${esc(wid.title)}</a></p>` : ""}
+        </section>
+        ${t.code || t.note ? `<section class="lsec" id="example"><h2>Example</h2>
+          ${t.code ? `<div class="codewrap"><button class="btn small copy" type="button" data-copy>Copy</button><pre class="code" tabindex="0"><code>${esc(t.code.src)}</code></pre></div>` : ""}
+          ${t.note ? `<div class="note">${t.note}</div>` : ""}</section>` : ""}
+        ${videosHTML(t)}
+        ${(t.deep || []).map((d, k) => `<section class="lsec${/mistake|pitfall|caveat|trap|fail/i.test(d.h) ? " warn" : ""}" id="sec-${k}"><h2>${esc(d.h)}</h2><div class="sec-body">${d.html}</div></section>`).join("")}
+        <section class="lsec" id="questions"><h2>Interview questions</h2>
+          <p class="muted">Try answering out loud before opening each one.</p>
+          ${t.qa.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><div class="ans">${esc(a)}</div></details>`).join("")}</section>
+        <section class="lsec" id="check">${quickCheckHTML(t)}</section>
         <div class="lesson-foot">
-          <button class="btn ${learned?"on":"primary"}" type="button" data-learn aria-pressed="${learned}">${learned?"Learned":"Mark as learned"}</button>
-          <div class="row">
-            ${prev ? `<a class="btn small" href="#t-${prev.id}">Previous: ${esc(prev.title)}</a>` : ""}
-            ${next ? `<a class="btn small" href="#t-${next.id}">Next: ${esc(next.title)}</a>` : `<a class="btn small" href="#interview">Go to mock interview</a>`}
+          <label class="learned-toggle"><input type="checkbox" data-learn ${learned ? "checked" : ""}> I’ve learned this tutorial</label>
+          <div class="pn">
+            ${prev ? `<a class="pn-prev" href="#t-${prev.id}"><small>Previous</small>${esc(prev.title)}</a>` : ""}
+            ${next ? `<a class="pn-next" href="#t-${next.id}"><small>Next</small>${esc(next.title)}</a>` : `<a class="pn-next" href="#interview"><small>Next</small>Mock interview</a>`}
           </div>
         </div>
       </article>
@@ -4027,15 +4118,14 @@ function renderLearn(id){
   </div>`;
   $("#tocSearch").addEventListener("input", e => { $("[data-toclist]").innerHTML = tocHTML(e.target.value); });
   $("#tocSel").addEventListener("change", e => { location.hash = "t-" + e.target.value; });
-  $("[data-learn]", v).addEventListener("click", () => {
-    const on = !store.has("learned", t.id); store.set("learned", t.id, on);
-    const b = $("[data-learn]", v); b.className = "btn " + (on?"on":"primary"); b.textContent = on ? "Learned" : "Mark as learned"; b.setAttribute("aria-pressed", on);
+  $("[data-learn]", v).addEventListener("change", e => {
+    store.set("learned", t.id, e.target.checked);
     $("[data-toclist]").innerHTML = tocHTML($("#tocSearch").value);
   });
-  bindQuickCheck(t, v);
-  $$("[data-expand]", v).forEach(b => b.addEventListener("click", () => { $$("details.sec", v).forEach(d => d.open = b.dataset.expand === "1"); }));
+  $$("[data-go]", v).forEach(b => b.addEventListener("click", () => { const el = document.getElementById(b.dataset.go); if (el) el.scrollIntoView({block:"start", behavior: REDUCED ? "auto" : "smooth"}); }));
   const art = $(".lesson", v); setFs(art, 0);
   $$("[data-fs]", v).forEach(b => b.addEventListener("click", () => setFs(art, +b.dataset.fs)));
+  bindQuickCheck(t, v);
   const cp = $("[data-copy]", v);
   if (cp) cp.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(t.code.src); cp.textContent = "Copied"; }
@@ -4048,7 +4138,7 @@ function tocHTML(q){
   const match = t => !q || (t.title + " " + t.hook + " " + t.body).toLowerCase().includes(q);
   const out = STAGES.map(s => {
     const ts = TOPICS.filter(t => t.s === s.id && match(t)); if (!ts.length) return "";
-    return `<h4 style="--c:${s.c}"><span class="badge">${s.id}</span>${s.short}</h4><ul style="--c:${s.c}">${ts.map(t =>
+    return `<h4 style="--c:${s.c}">Step ${s.id}: ${s.short}</h4><ul style="--c:${s.c}">${ts.map(t =>
       `<li><a href="#t-${t.id}" class="${store.has("learned",t.id)?"done":""}" aria-current="${t.id===currentTopic}">${esc(t.title)}</a></li>`).join("")}</ul>`;
   }).join("");
   return out || `<p class="muted">No topics match “${esc(q)}”. Try a shorter word, like “rag” or “loss”.</p>`;
