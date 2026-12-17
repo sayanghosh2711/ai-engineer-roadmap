@@ -1,4 +1,4 @@
-# AI Engineering, Plainly
+# AI Engineering
 
 A beginner-friendly guide to **229 AI engineering concepts**, written for college students. It covers LLMs, RAG, system design, agents, backend, evals, security and deployment. Each concept is explained in the same structure: a plain explanation, an analogy, how it works, a worked example, a common mistake, key terms and a quick check question.
 
